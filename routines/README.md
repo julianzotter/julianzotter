@@ -1,18 +1,16 @@
-# Routinen — Anlage über die claude.ai-Routinen-UI
+# Routinen W1–W4 — Betriebsmodell
 
-Aus einer Claude-Code-Session heraus können in dieser Organisation keine Connector-Rechte
-(Google_Drive, Claude_Code_Remote) an Routinen weitergegeben werden. Routinen mit
-Drive-Zugriff müssen daher in der claude.ai-Routinen-UI angelegt werden:
+## Stand 07.12.2026
+- Aus einer Claude-Code-Session lassen sich in dieser Organisation keine Connector-Rechte an neue Routinen übergeben (`connectors`-Parameter gesperrt; ohne Parameter speichert die Routine keine Connectoren).
+- Betrieb daher als **Routinen, die in die Session „Google Drive Workflow Optimierung“ feuern**. Diese Session hält den Google-Drive- und Claude-Code-Remote-Connector. Muster wie bei der Seilstatik-QA-Routine.
+- Der Drive-Connector darf fremd angelegte Dateien nicht umbenennen oder verschieben (`canEdit: false`, `canMoveItemWithinDrive: false`). W2 bleibt Vorschlagsmodus und liefert ein PowerShell-Skript für die lokale Ausführung auf `G:\Meine Ablage`.
 
-1. claude.ai → Code → Routinen → „Neue Routine“
-2. Name, Zeitplan (UTC) und Prompt aus der jeweiligen Datei übernehmen
-3. Connectoren aktivieren: siehe Tabelle
-4. Neue Session je Lauf: ja · Benachrichtigung: Push
-
-| Datei | Name | Cron (UTC) | Connectoren |
+| Routine | Inhalt | Cron (UTC) | Schreibt nach `_INDEX` |
 |---|---|---|---|
-| W1_drive_indexer.md | W1 DRIVE-INDEXER | `0 4 * * *` | Google_Drive |
-| W4_dev_log.md | W4 DEV-LOG | `0 20 * * *` | Google_Drive, Claude_Code_Remote, GitHub |
-| W2_inbox_sorter.md | W2 INBOX-SORTER | `30 4 * * *` | Google_Drive (erst nach Nomenklatur-Freigabe) |
+| NACHTLAUF | W1 Drive-Indexer, W2 Inbox-Sorter, W3 Chat-Export-Ingest | `0 4 * * *` | `JJ_MM_TT_INDEX_<Wurzel>.md`, `JJ_MM_TT_SORTER_LOG.md`, `JJ_MM_TT_KB_EXPORTS_INDEX.md` |
+| W4 DEV-LOG | Tagesprotokoll Drive, Routinen, Git | `0 20 * * *` | `JJ_MM_TT_DEVLOG.md` |
 
-Der Prompt-Block beginnt in jeder Datei nach der Zeile `---PROMPT---` und wird 1:1 eingefügt.
+Maßgeblich ist jeweils der Prompt-Block ab der Zeile `---PROMPT---` in der zugehörigen Datei.
+
+## Alternative mit frischer Session je Lauf
+claude.ai → Code → Routinen → „Neue Routine“, Prompt-Block einfügen, Connector Google_Drive aktivieren (W4 zusätzlich Claude_Code_Remote), „Neue Session je Lauf“. Danach die Session-gebundene Routine löschen, damit nichts doppelt läuft.

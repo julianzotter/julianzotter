@@ -3,7 +3,7 @@ Projekt: 26_001 Seilnetz Böblingen – Straßenbeleuchtung Wilhelmstraße / Bah
 Dokument: VORABZUG V0.3 – Statische Vorberechnung neue Seilgeometrie (Variante NEU)
 Datum: 20.10.2026
 Ersetzt: Vorabzug V0.2 vom 20.10.2026
-Status: VORABZUG zur Durchsicht – keine Ausführungs-, Fertigungs- oder Bestellfreigabe
+Status: ABGELÖST durch Vorabzug V0.4 vom 21.10.2026 (docs/26_001_Seilnetz_Boeblingen_Vorabzug_V0.4_20261021.md) – ehem. VORABZUG zur Durchsicht – keine Ausführungs-, Fertigungs- oder Bestellfreigabe
 Bauvorhaben: Boardinghouse Böblingen
 Auftraggeber: LR Grundstücksgesellschaft mbH, München
 Tragwerksplanung: DI Dr. techn. Julian Zotter, ZOTTERCONSULT e.U.

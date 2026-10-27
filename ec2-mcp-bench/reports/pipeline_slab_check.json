@@ -1,0 +1,90 @@
+{
+  "pipeline": "ec2_slab_check",
+  "version": "1.0",
+  "norm": "EN 1992-1-1:2004+AC:2010 (empf. Werte); NDP ÖNORM B 1992-1-1 projektspezifisch prüfen",
+  "steps": [
+    {
+      "id": "flexure",
+      "kind": "tool:ec2_flexure_singly_reinforced",
+      "skipped": false,
+      "output": {
+        "As_min_mm2": 216.88753535780864,
+        "As_req_mm2": 597.0809417252808,
+        "K": 0.05690586419753087,
+        "K_prime": 0.168,
+        "equilibrium_residual_kNm": 0.0,
+        "f_yd_MPa": 434.7826086956522,
+        "status": "PASS",
+        "z_capped_095d": false,
+        "z_mm": 136.3634212888035
+      },
+      "duration_us": 1.474
+    },
+    {
+      "id": "rebar",
+      "kind": "rhai",
+      "skipped": false,
+      "output": {
+        "As_prov_mm2": 753.9822368615504,
+        "phi_mm": 12,
+        "s_mm": 150
+      },
+      "duration_us": 25.193
+    },
+    {
+      "id": "rho_l",
+      "kind": "rhai",
+      "skipped": false,
+      "output": 0.005235987755982989,
+      "duration_us": 4.340999999999999
+    },
+    {
+      "id": "shear",
+      "kind": "tool:ec2_shear_vrdc_en",
+      "skipped": false,
+      "output": {
+        "C_Rd_c": 0.12,
+        "V_Rd_c_kN": 86.55264804423258,
+        "k": 2.0,
+        "rho_l_used": 0.005235987755982989,
+        "status": "PASS",
+        "utilization": 0.6932196917803959,
+        "v_Rd_c_MPa": 0.6010600558627263,
+        "v_min_MPa": 0.5422176684690384
+      },
+      "duration_us": 1.588
+    },
+    {
+      "id": "shear_reinforcement",
+      "kind": "skipped",
+      "skipped": true,
+      "output": null,
+      "duration_us": 3.6710000000000003
+    }
+  ],
+  "asserts": [
+    {
+      "expr": "flexure.status == \"PASS\"",
+      "passed": true
+    },
+    {
+      "expr": "abs(flexure.equilibrium_residual_kNm) < 1e-9",
+      "passed": true
+    },
+    {
+      "expr": "rebar.As_prov_mm2 >= flexure.As_req_mm2",
+      "passed": true
+    },
+    {
+      "expr": "rebar.As_prov_mm2 >= flexure.As_min_mm2",
+      "passed": true
+    },
+    {
+      "expr": "shear.utilization <= 1.0",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "result_hash": "19a300c6308a8562",
+  "total_us": 58.977999999999994
+}

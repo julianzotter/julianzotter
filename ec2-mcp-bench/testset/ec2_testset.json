@@ -1,0 +1,156 @@
+{
+  "meta": {
+    "id": "EC2-MCP-TESTSET",
+    "version": "1.0",
+    "units": "kN, kNm, mm, MPa",
+    "norm_basis": "EN 1992-1-1:2004 + AC:2010 (empfohlene Werte); NDP gem. ÖNORM B 1992-1-1 projektspezifisch prüfen",
+    "default_tol_rel": 1e-6,
+    "note": "expected = deterministisch nachgerechnete Sollwerte. original_claim = Wert aus der zu prüfenden Vorlage (nur Audit-Info, kein Pass-Kriterium)."
+  },
+  "cases": [
+    {
+      "id": "TC1",
+      "title": "Biegung Platte einfach bewehrt (exakte z-Formel)",
+      "ref": "EN 1992-1-1 §6.1, §3.1.7(3); Concrete Centre WE Vol.1 §3.1.5 (Werte nicht gegen Original-PDF verifiziert)",
+      "tool": "ec2_flexure_singly_reinforced",
+      "arguments": {"M_Ed_kNm": 35.4, "b_mm": 1000, "d_mm": 144, "f_ck_MPa": 30, "f_yk_MPa": 500, "gamma_s": 1.15},
+      "expected": {
+        "K": {"value": 0.05690586419753087},
+        "z_mm": {"value": 136.3634212888035},
+        "As_req_mm2": {"value": 597.0809417252808},
+        "As_min_mm2": {"value": 216.88753535780864},
+        "equilibrium_residual_kNm": {"value": 0.0, "tol_abs": 1e-9},
+        "status": "PASS"
+      },
+      "original_claim": {"K": 0.057, "z_mm": 137.0, "As_req_mm2": 594.0},
+      "audit": "594 mm²/m nur mit gerundetem z = 137 mm reproduzierbar; exakt z = 136.36 mm -> As = 597.1 mm²/m (+0.5 %). Absolute Toleranz 0.1 im Vorlage-Runner wäre FAIL."
+    },
+    {
+      "id": "TC1-E1",
+      "title": "Biegung: K > K' -> Druckbewehrung erforderlich",
+      "ref": "Concrete Centre 'How to: Beams' (K' = 0.168, UK-NA)",
+      "tool": "ec2_flexure_singly_reinforced",
+      "arguments": {"M_Ed_kNm": 200, "b_mm": 1000, "d_mm": 144, "f_ck_MPa": 30, "f_yk_MPa": 500},
+      "expected": {
+        "K": {"value": 0.32150205761316875},
+        "status": "COMPRESSION_REINF_REQUIRED"
+      }
+    },
+    {
+      "id": "TC1-E2",
+      "title": "Biegung: z-Begrenzung 0.95d aktiv, As < As,min",
+      "ref": "EN 1992-1-1 §9.2.1.1(1) Gl. 9.1N",
+      "tool": "ec2_flexure_singly_reinforced",
+      "arguments": {"M_Ed_kNm": 10, "b_mm": 1000, "d_mm": 144, "f_ck_MPa": 30, "f_yk_MPa": 500},
+      "expected": {
+        "z_mm": {"value": 136.8},
+        "z_capped_095d": true,
+        "As_req_mm2": {"value": 168.12865497076027},
+        "As_min_mm2": {"value": 216.88753535780864}
+      }
+    },
+    {
+      "id": "TC2",
+      "title": "Querkraft V_Rd1 (Formel aus Vorlage, ENV-Altformat)",
+      "ref": "ENV 1992-1-1:1991 §4.3.2.3 (LEGACY, nicht EN 1992-1-1:2004)",
+      "tool": "ec2_shear_resistance_no_reinf",
+      "arguments": {"tau_Rd_MPa": 0.24, "k_factor": 2.0, "rho_1": 0.0041, "b_w_mm": 1000, "d_mm": 144},
+      "expected": {
+        "v_Rd1_MPa": {"value": 0.65472},
+        "V_Rd1_kN": {"value": 94.27968}
+      },
+      "original_claim": {"V_Rd1_kN": 90.3},
+      "audit": "Rechenfehler in der Vorlage: 0.24·2.0·(1.2+40·0.0041)·1000·144/1000 = 94.28 kN/m (nicht 90.3). Zusätzlich: ENV-k = 1.6−d[m] = 1.456 ≥ 1, k = 2.0 ist der EN-Grenzwert -> Formel/Parameter vermischt."
+    },
+    {
+      "id": "TC2-EN",
+      "title": "Querkraft V_Rd,c nach EN (gleiche Platte)",
+      "ref": "EN 1992-1-1 §6.2.2(1) Gl. 6.2a/6.2b, empf. C_Rd,c = 0.18/γc, v_min = 0.035·k^1.5·fck^0.5",
+      "tool": "ec2_shear_vrdc_en",
+      "arguments": {"f_ck_MPa": 30, "d_mm": 144, "b_w_mm": 1000, "rho_l": 0.0041, "gamma_c": 1.5},
+      "expected": {
+        "k": {"value": 2.0},
+        "v_min_MPa": {"value": 0.5422176684690384},
+        "v_Rd_c_MPa": {"value": 0.554004057540866},
+        "V_Rd_c_kN": {"value": 79.77658428588471},
+        "status": "RESISTANCE_ONLY"
+      }
+    },
+    {
+      "id": "TC3",
+      "title": "Durchstanzen Stützenanschnitt (Parameter wie Vorlage: c = 0.5, αcc = 1.0)",
+      "ref": "EN 1992-1-1 §6.4.5(3) Gl. 6.53, ν Gl. 6.6N; Concrete Centre WE Vol.1 §3.4.10 (nicht gegen Original verifiziert)",
+      "tool": "ec2_punching_shear_column_face",
+      "arguments": {"V_Ed_kN": 1204.8, "beta": 1.15, "u_0_mm": 1600, "d_mm": 250, "f_ck_MPa": 30,
+                    "gamma_c": 1.5, "alpha_cc": 1.0, "c_vrdmax": 0.5, "nu_factor": 0.528},
+      "expected": {
+        "v_Ed_MPa": {"value": 3.4638},
+        "v_Rd_max_MPa": {"value": 5.28},
+        "utilization": {"value": 0.6560227272727273},
+        "status": "PASS"
+      },
+      "original_claim": {"v_Ed_MPa": 3.46, "v_Rd_max_MPa": 5.28},
+      "audit": "Arithmetik korrekt. c = 0.5 ist EN-2004-Erstausgabe/UK-NA; Empfehlung seit AC:2010: 0.4·ν·fcd. UK-NA zusätzlich αcc = 0.85 -> 4.49 MPa."
+    },
+    {
+      "id": "TC3-REC",
+      "title": "Durchstanzen, empfohlene Werte (c = 0.4, ν berechnet)",
+      "ref": "EN 1992-1-1:2004+AC:2010 §6.4.5(3) Anm.",
+      "tool": "ec2_punching_shear_column_face",
+      "arguments": {"V_Ed_kN": 1204.8, "beta": 1.15, "u_0_mm": 1600, "d_mm": 250, "f_ck_MPa": 30},
+      "expected": {
+        "nu": {"value": 0.528},
+        "v_Rd_max_MPa": {"value": 4.224},
+        "utilization": {"value": 0.820028409090909},
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "TC3-UK",
+      "title": "Durchstanzen, UK-NA (αcc = 0.85, c = 0.5)",
+      "ref": "NA to BS EN 1992-1-1 (αcc = 0.85; v_Rd,max = 0.5·ν·fcd)",
+      "tool": "ec2_punching_shear_column_face",
+      "arguments": {"V_Ed_kN": 1204.8, "beta": 1.15, "u_0_mm": 1600, "d_mm": 250, "f_ck_MPa": 30,
+                    "alpha_cc": 0.85, "c_vrdmax": 0.5},
+      "expected": {
+        "f_cd_MPa": {"value": 17.0},
+        "v_Rd_max_MPa": {"value": 4.488},
+        "utilization": {"value": 0.7717914438502673},
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "TC3-FAIL",
+      "title": "Durchstanzen: Überschreitung -> FAIL",
+      "ref": "EN 1992-1-1 §6.4.5(3)",
+      "tool": "ec2_punching_shear_column_face",
+      "arguments": {"V_Ed_kN": 1700, "beta": 1.15, "u_0_mm": 1600, "d_mm": 250, "f_ck_MPa": 30},
+      "expected": {
+        "v_Ed_MPa": {"value": 4.8875},
+        "utilization": {"value": 1.1570785984848484},
+        "status": "FAIL"
+      }
+    },
+    {
+      "id": "ERR-1",
+      "title": "Robustheit: d = 0 -> Fehler statt Zahl (fail-closed)",
+      "tool": "ec2_flexure_singly_reinforced",
+      "arguments": {"M_Ed_kNm": 35.4, "b_mm": 1000, "d_mm": 0, "f_ck_MPa": 30, "f_yk_MPa": 500},
+      "expect_error": true
+    },
+    {
+      "id": "ERR-2",
+      "title": "Robustheit: halluzinierter Parametername (M_Ed statt M_Ed_kNm) -> Fehler",
+      "tool": "ec2_flexure_singly_reinforced",
+      "arguments": {"M_Ed": 35.4, "b_mm": 1000, "d_mm": 144, "f_ck_MPa": 30, "f_yk_MPa": 500},
+      "expect_error": true
+    },
+    {
+      "id": "ERR-3",
+      "title": "Robustheit: unbekanntes Tool -> Fehler",
+      "tool": "ec2_flexure",
+      "arguments": {"M_Ed_kNm": 35.4},
+      "expect_error": true
+    }
+  ]
+}

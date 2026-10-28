@@ -6,7 +6,8 @@ Stand: 2026-10-28 · Status: **CANDIDATE v1.1** · Code: `mcp-bridge/`, `ec2-mcp
 - Umgesetzt sind zwei Wege auf denselben Servern (`drive` = Filesystem-MCP-Server 2.0.1, gescoped + nur Lese-Tools; `ec2` = Rust-Rechenkern):
   - **A** ohne LLM: `ec2-pipeline` liest den Bestellschein vom Mount → Gates → Rechenkern → Bericht.
   - **B** mit LLM: `nexus_mcp_bridge.py` stellt die MCP-Tools DeepSeek per Function Calling bereit, mit Audit-Log und Zahlen-Gate.
-- Die vorgeschlagene `.deepseek-code.json` / „DeepSeek-Code“ ist **nicht auffindbar**. Ebenso `@mcp-z/mcp-drive`, `@hasna/files` und `atheneum-mcp`. Nichts davon ist verwendet.
+- `.deepseek-code.json` liegt jetzt vor (v1.1) und wird von der NEXUS-Bridge gelesen. Das npm-Paket `deepseek-code` 1.0.3 kann laut Quellcode **kein MCP** und liest die Datei nicht. `@mcp-z/mcp-drive`, `@hasna/files` und `atheneum-mcp` sind nicht auffindbar und nicht verwendet.
+- Gemini ↔ GitHub: Konfigurationen für Gemini CLI (Remote- bzw. Docker-GitHub-MCP, read-only, + drive + ec2), getestet mit Gemini CLI 0.66.0.
 - **Befund zum Determinismus:** `serde_json` parst Fließkommazahlen standardmäßig nur näherungsweise (±1 ulp). Dadurch wichen Ergebnisse über stdio von in-process ab. Behoben mit dem Feature `float_roundtrip`; jetzt bit-identisch und per Test abgesichert.
 - Tests: Rust 18/18, Python 8/8 (davon 3 Ende-zu-Ende mit echten Servern), ruff/mypy --strict ohne Befund. Den Live-Lauf gegen api.deepseek.com habe ich nicht getestet: Der Proxy dieser Umgebung blockiert die Verbindung (403).
 

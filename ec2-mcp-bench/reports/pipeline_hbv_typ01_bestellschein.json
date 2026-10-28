@@ -15,21 +15,21 @@
         "text": "G2: l_V = 420 mm < 12.5·t_K = 437.5 mm",
         "warnings": []
       },
-      "duration_us": 144.78900000000002
+      "duration_us": 144.137
     },
     {
       "id": "tcc",
       "kind": "skipped",
       "skipped": true,
       "output": null,
-      "duration_us": 4.559
+      "duration_us": 4.288
     },
     {
       "id": "tables",
       "kind": "skipped",
       "skipped": true,
       "output": null,
-      "duration_us": 3.362
+      "duration_us": 3.1
     }
   ],
   "asserts": [
@@ -66,5 +66,5 @@
   ],
   "passed": false,
   "result_hash": "1adb364f98bf52c4",
-  "total_us": 186.72799999999998
+  "total_us": 185.046
 }

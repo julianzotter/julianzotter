@@ -18,6 +18,7 @@ Status: **CANDIDATE v0.1** · Norm: EN 1992-1-1:2004 + AC:2010 (empfohlene Werte
 | `prompts/`, `schemas/` | Stufe 1 (LLM-Parser): Prompt + JSON-Schema mit `_evidence` je Feld |
 | `scripts/hbv_geometry_gates.rhai` | Hard Gates G0–G6 (null, Kerventiefe, Vorholz, Abstand, Layout, Plausibilität, Material) |
 | `inputs/`, `templates/` | Bestellschein-Varianten (Original, REV1 l_V = 440, null-Fall) · Berichtsvorlage |
+| `pipelines/hbv_typ01_from_drive.yaml` | wie `hbv_typ01`, Bestellschein aber über Filesystem-MCP-Server vom Google-Drive-Mount (`servers:` + `allow_tools`, `${env:…}`) – siehe `../mcp-bridge/README.md` |
 | `examples/fem_timing.rs` | Zeitmessung FE (628 / 1572 / 6228 DOF) |
 | `reports/` | Messprotokolle + gerenderte Berichte (Linux x64, Cloud-Container) |
 
@@ -34,7 +35,7 @@ Status: **CANDIDATE v0.1** · Norm: EN 1992-1-1:2004 + AC:2010 (empfohlene Werte
 
 ```bash
 cargo build --release
-cargo test --release                       # 15 Integrationstests (Testset, ΣM=0, Rust≡Python, Sandbox, HBV-FE, Gates)
+cargo test --release                       # 18 Integrationstests (Testset, ΣM=0, Rust≡Python, Sandbox, HBV-FE, Gates, MCP-stdio ≡ in-process)
 ./target/release/ec2-bench --iters 2000 \
   --target inproc --target jsonrpc \
   --target "stdio:$PWD/target/release/ec2-mcp" \

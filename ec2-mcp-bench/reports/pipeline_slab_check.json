@@ -18,7 +18,7 @@
         "z_capped_095d": false,
         "z_mm": 136.3634212888035
       },
-      "duration_us": 1.474
+      "duration_us": 17.634
     },
     {
       "id": "rebar",
@@ -29,14 +29,14 @@
         "phi_mm": 12,
         "s_mm": 150
       },
-      "duration_us": 25.193
+      "duration_us": 79.04899999999999
     },
     {
       "id": "rho_l",
       "kind": "rhai",
       "skipped": false,
       "output": 0.005235987755982989,
-      "duration_us": 4.340999999999999
+      "duration_us": 8.191
     },
     {
       "id": "shear",
@@ -52,39 +52,44 @@
         "v_Rd_c_MPa": 0.6010600558627263,
         "v_min_MPa": 0.5422176684690384
       },
-      "duration_us": 1.588
+      "duration_us": 52.32
     },
     {
       "id": "shear_reinforcement",
       "kind": "skipped",
       "skipped": true,
       "output": null,
-      "duration_us": 3.6710000000000003
+      "duration_us": 8.949
     }
   ],
   "asserts": [
     {
       "expr": "flexure.status == \"PASS\"",
-      "passed": true
+      "passed": true,
+      "error": null
     },
     {
       "expr": "abs(flexure.equilibrium_residual_kNm) < 1e-9",
-      "passed": true
+      "passed": true,
+      "error": null
     },
     {
       "expr": "rebar.As_prov_mm2 >= flexure.As_req_mm2",
-      "passed": true
+      "passed": true,
+      "error": null
     },
     {
       "expr": "rebar.As_prov_mm2 >= flexure.As_min_mm2",
-      "passed": true
+      "passed": true,
+      "error": null
     },
     {
       "expr": "shear.utilization <= 1.0",
-      "passed": true
+      "passed": true,
+      "error": null
     }
   ],
   "passed": true,
   "result_hash": "19a300c6308a8562",
-  "total_us": 58.977999999999994
+  "total_us": 204.049
 }

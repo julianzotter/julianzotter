@@ -13,7 +13,7 @@
         "text": "alle Gates bestanden",
         "warnings": []
       },
-      "duration_us": 160.016
+      "duration_us": 163.35899999999998
     },
     {
       "id": "tcc",
@@ -350,7 +350,7 @@
         "status": "FAIL",
         "system_id": "HBV_TYP01_REV1"
       },
-      "duration_us": 309.108
+      "duration_us": 306.344
     },
     {
       "id": "tables",
@@ -363,7 +363,7 @@
         "checks_md": "| Nachweis | Ref. | E_d | R_d | η |\n|---|---|---:|---:|---:|\n| t0/G Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.358 | 1.0 | 0.358 |\n| t0/G Beton Druck OK | EC2 §3.1.6 | 3.821 | 20.0 | 0.191 |\n| t0/G Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 0.717 | 1.68 | 0.427 |\n| t0/G Kerve Holz | VERIFY TS 19103 (vereinfacht) | 45.819 | 64.512 | 0.71 |\n| t0/G+Q Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.544 | 1.0 | 0.544 |\n| t0/G+Q Beton Druck OK | EC2 §3.1.6 | 7.737 | 20.0 | 0.387 |\n| t0/G+Q Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 1.452 | 2.24 | 0.648 |\n| t0/G+Q Kerve Holz | VERIFY TS 19103 (vereinfacht) | 92.785 | 86.016 | 1.079 ❌ |\n| tinf/G Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.379 | 1.0 | 0.379 |\n| tinf/G Beton Druck OK | EC2 §3.1.6 | 3.159 | 20.0 | 0.158 |\n| tinf/G Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 0.717 | 1.68 | 0.427 |\n| tinf/G Kerve Holz | VERIFY TS 19103 (vereinfacht) | 47.074 | 64.512 | 0.73 |\n| tinf/G+Q Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.575 | 1.0 | 0.575 |\n| tinf/G+Q Beton Druck OK | EC2 §3.1.6 | 6.398 | 20.0 | 0.32 |\n| tinf/G+Q Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 1.452 | 2.24 | 0.648 |\n| tinf/G+Q Kerve Holz | VERIFY TS 19103 (vereinfacht) | 95.328 | 86.016 | 1.108 ❌ |\n| SLS w_inst ≤ L/300 | EC5 §7.2 (NA-Grenzwert prüfen) | 9.507 | 25.933 | 0.367 |\n| SLS w_fin ≤ L/250 | EC5 §7.2, §2.2.3 | 15.385 | 31.12 | 0.494 |\n",
         "forces_txt": "95.328 · 73.28 · 48.835 · 23.431 · 23.431 · 48.835 · 73.28 · 95.328"
       },
-      "duration_us": 162.835
+      "duration_us": 156.78400000000002
     }
   ],
   "asserts": [
@@ -400,5 +400,5 @@
   ],
   "passed": false,
   "result_hash": "f5c4b12764874bef",
-  "total_us": 827.3240000000001
+  "total_us": 811.9549999999999
 }

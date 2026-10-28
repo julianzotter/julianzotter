@@ -70,7 +70,9 @@ pub fn tools_list() -> Value {
             json!({
                 "name": name,
                 "description": desc,
-                "inputSchema": {"type": "object", "properties": props, "required": req}
+                "inputSchema": {"type": "object", "properties": props, "required": req},
+                // reine Rechenfunktionen: keine Seiteneffekte, gleiche Eingabe → gleiche Ausgabe
+                "annotations": {"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false}
             })
         })
         .collect();

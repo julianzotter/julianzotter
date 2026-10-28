@@ -6,6 +6,7 @@
 //! - `when:`  Rhai-Bedingung; false → Schritt wird übersprungen (im Trace protokolliert)
 //! - `asserts:` Rhai-Ausdrücke, die am Ende alle `true` sein müssen (fail-closed)
 
+use crate::bench::{StdioServer, Target};
 use rhai::{Dynamic, Engine, Scope};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -26,6 +27,20 @@ pub struct Pipeline {
     /// Berichtsvorlage (Pfad relativ zur YAML); Platzhalter `{{ pfad }}` / `{{ pfad | .2 }}`.
     #[serde(default)]
     pub report_template: Option<String>,
+    /// Externe MCP-Server (stdio), z. B. Filesystem-Server auf dem Google-Drive-Mount.
+    /// `${env:NAME}` in command/args wird aus der Umgebung ersetzt (fehlend → Abbruch).
+    #[serde(default)]
+    pub servers: BTreeMap<String, ServerSpec>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerSpec {
+    pub command: String,
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// Erlaubte Tools (Allowlist). Leer = Abbruch beim Aufruf (fail-closed, kein implizites Schreiben).
+    pub allow_tools: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -34,6 +49,15 @@ pub struct Step {
     pub id: String,
     #[serde(default)]
     pub tool: Option<String>,
+    /// Name aus `servers:` → Tool wird extern über MCP-stdio aufgerufen, sonst in-process.
+    #[serde(default)]
+    pub server: Option<String>,
+    /// Ergebnistext (bzw. `content` aus structuredContent) als JSON parsen, z. B. gelesene Datei.
+    #[serde(default)]
+    pub parse_json: bool,
+    /// Ausgabe (Objekt) in `inputs` übernehmen → nachfolgende Schritte/Gates lesen `inputs.…`.
+    #[serde(default)]
+    pub merge_into_inputs: bool,
     #[serde(default)]
     pub args: BTreeMap<String, Value>,
     #[serde(default)]
@@ -113,14 +137,20 @@ pub fn run(p: &Pipeline, engine: &Engine) -> Result<RunReport, String> {
     let mut ctx = Map::new();
     ctx.insert("inputs".into(), Value::Object(p.inputs.clone().into_iter().collect()));
     let mut steps = Vec::with_capacity(p.steps.len());
+    let mut servers: BTreeMap<String, StdioServer> = BTreeMap::new(); // lazy, Ende des Laufs → Drop
     for s in &p.steps {
         if ctx.contains_key(&s.id) {
             return Err(format!("Schritt-ID '{}' doppelt/reserviert", s.id));
         }
         let t0 = Instant::now();
-        let (kind, skipped, out) = run_step(s, &ctx, engine)?;
+        let (kind, skipped, out) = run_step(s, &ctx, engine, p, &mut servers)?;
         steps.push(StepTrace { id: s.id.clone(), kind, skipped, output: out.clone(),
                                duration_us: t0.elapsed().as_secs_f64() * 1e6 });
+        if s.merge_into_inputs && !skipped {
+            let obj = out.as_object().ok_or(format!("{}: merge_into_inputs erfordert ein JSON-Objekt", s.id))?;
+            let inputs = ctx.get_mut("inputs").and_then(Value::as_object_mut).expect("inputs ist Objekt");
+            inputs.extend(obj.iter().map(|(k, v)| (k.clone(), v.clone())));
+        }
         ctx.insert(s.id.clone(), out);
     }
     // Asserts: Auswertungsfehler (z. B. Zugriff auf übersprungenen Schritt) zählen als FAIL.
@@ -137,7 +167,10 @@ pub fn run(p: &Pipeline, engine: &Engine) -> Result<RunReport, String> {
                    total_us: t_all.elapsed().as_secs_f64() * 1e6, context })
 }
 
-fn run_step(s: &Step, ctx: &Map<String, Value>, engine: &Engine) -> Result<(String, bool, Value), String> {
+type StepOut = (String, bool, Value);
+
+fn run_step(s: &Step, ctx: &Map<String, Value>, engine: &Engine, p: &Pipeline,
+            servers: &mut BTreeMap<String, StdioServer>) -> Result<StepOut, String> {
     if let Some(cond) = &s.when {
         let go = eval_rhai(engine, ctx, cond)?.as_bool().ok_or(format!("{}: when kein bool", s.id))?;
         if !go {
@@ -146,9 +179,14 @@ fn run_step(s: &Step, ctx: &Map<String, Value>, engine: &Engine) -> Result<(Stri
     }
     match (&s.tool, &s.rhai) {
         (Some(tool), None) => {
-            let args = resolve_args(&s.args, ctx).map_err(|e| format!("{}: {e}", s.id))?;
-            let out = crate::dispatch(tool, &Value::Object(args)).map_err(|e| format!("{}: {e}", s.id))?;
-            Ok((format!("tool:{tool}"), false, out))
+            let args = Value::Object(resolve_args(&s.args, ctx).map_err(|e| format!("{}: {e}", s.id))?);
+            let (kind, out) = match &s.server {
+                None => (format!("tool:{tool}"), crate::dispatch(tool, &args)),
+                Some(name) => (format!("mcp:{name}/{tool}"), call_external(p, servers, name, tool, &args)),
+            };
+            let out = out.map_err(|e| format!("{}: {e}", s.id))?;
+            let out = if s.parse_json { parse_json_output(&out).map_err(|e| format!("{}: {e}", s.id))? } else { out };
+            Ok((kind, false, out))
         }
         (None, Some(script)) => Ok(("rhai".into(), false, eval_rhai(engine, ctx, script)
             .map_err(|e| format!("{}: {e}", s.id))?)),
@@ -156,12 +194,55 @@ fn run_step(s: &Step, ctx: &Map<String, Value>, engine: &Engine) -> Result<(Stri
     }
 }
 
+/// Ruft `tool` auf Server `name` auf (Prozess wird beim ersten Aufruf gestartet); Allowlist-Pflicht.
+fn call_external(p: &Pipeline, servers: &mut BTreeMap<String, StdioServer>, name: &str, tool: &str,
+                 args: &Value) -> Result<Value, String> {
+    let spec = p.servers.get(name).ok_or(format!("Server '{name}' nicht unter `servers:` definiert"))?;
+    if !spec.allow_tools.iter().any(|t| t == tool) {
+        return Err(format!("Tool '{tool}' auf '{name}' nicht in allow_tools {:?}", spec.allow_tools));
+    }
+    if !servers.contains_key(name) {
+        let cmd = expand_env(&spec.command)?;
+        let argv = spec.args.iter().map(|a| expand_env(a)).collect::<Result<Vec<_>, _>>()?;
+        servers.insert(name.into(), StdioServer::spawn_argv(&cmd, &argv)?);
+    }
+    servers.get_mut(name).expect("eben gestartet").call(tool, args)
+}
+
+/// Gelesene Datei → JSON: String direkt, oder `{ "content": "<text>" }` (Filesystem-Server v2).
+fn parse_json_output(v: &Value) -> Result<Value, String> {
+    let text = match v {
+        Value::String(s) => s.as_str(),
+        Value::Object(m) => m.get("content").and_then(Value::as_str).ok_or("kein Textinhalt (`content`)")?,
+        _ => return Err("Ausgabe ist weder Text noch {content}".into()),
+    };
+    serde_json::from_str(text).map_err(|e| format!("parse_json: {e}"))
+}
+
+/// Ersetzt `${env:NAME}`; fehlende Variable → Fehler (keine stillen Defaults).
+pub fn expand_env(s: &str) -> Result<String, String> {
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some(i) = rest.find("${env:") {
+        out.push_str(&rest[..i]);
+        let end = rest[i..].find('}').ok_or(format!("unvollständiges ${{env:…}} in '{s}'"))?;
+        let name = &rest[i + 6..i + end];
+        out.push_str(&std::env::var(name).map_err(|_| format!("Umgebungsvariable {name} nicht gesetzt"))?);
+        rest = &rest[i + end + 1..];
+    }
+    out.push_str(rest);
+    Ok(out)
+}
+
 /// `"$a.b.c"` → Pfad im Kontext; alles andere wird als Literal übernommen.
 fn resolve_args(args: &BTreeMap<String, Value>, ctx: &Map<String, Value>) -> Result<Map<String, Value>, String> {
     args.iter().map(|(k, v)| {
         let val = match v.as_str().and_then(|s| s.strip_prefix('$')) {
             Some(path) => lookup(ctx, path).ok_or(format!("Referenz ${path} nicht gefunden"))?.clone(),
-            None => v.clone(),
+            None => match v.as_str() {
+                Some(s) if s.contains("${env:") => Value::String(expand_env(s)?),
+                _ => v.clone(),
+            },
         };
         Ok((k.clone(), val))
     }).collect()

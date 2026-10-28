@@ -48,10 +48,17 @@ pub struct StdioServer {
 }
 
 impl StdioServer {
+    /// Kommando als ein String (an Leerzeichen getrennt; Pfade ohne Leerzeichen).
     pub fn spawn(cmd: &str) -> Result<Self, String> {
-        let t0 = Instant::now();
-        let parts: Vec<&str> = cmd.split_whitespace().collect();
+        let parts: Vec<String> = cmd.split_whitespace().map(String::from).collect();
         let (prog, rest) = parts.split_first().ok_or("leeres Kommando")?;
+        Self::spawn_argv(prog, rest)
+    }
+
+    /// Programm + Argumentliste (Pfade mit Leerzeichen, z. B. "G:\\Meine Ablage").
+    pub fn spawn_argv(prog: &str, rest: &[String]) -> Result<Self, String> {
+        let t0 = Instant::now();
+        let cmd = std::iter::once(prog.to_string()).chain(rest.iter().cloned()).collect::<Vec<_>>().join(" ");
         let mut child = Command::new(prog)
             .args(rest)
             .stdin(Stdio::piped())
@@ -61,7 +68,7 @@ impl StdioServer {
             .map_err(|e| format!("spawn '{cmd}': {e}"))?;
         let stdin = child.stdin.take().ok_or("kein stdin")?;
         let stdout = BufReader::new(child.stdout.take().ok_or("kein stdout")?);
-        let mut s = Self { cmd: cmd.into(), child, stdin, stdout, id: 0, cold: Duration::ZERO };
+        let mut s = Self { cmd, child, stdin, stdout, id: 0, cold: Duration::ZERO };
         let init = json!({"protocolVersion": crate::mcp::PROTOCOL_VERSION, "capabilities": {},
                           "clientInfo": {"name": "ec2-bench", "version": "0.1"}});
         s.roundtrip("initialize", init)?;

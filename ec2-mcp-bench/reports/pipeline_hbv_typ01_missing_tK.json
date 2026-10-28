@@ -15,21 +15,21 @@
         "text": "G0: kerven.t_K_mm = null → Rückfrage an Nutzer",
         "warnings": []
       },
-      "duration_us": 128.09799999999998
+      "duration_us": 137.718
     },
     {
       "id": "tcc",
       "kind": "skipped",
       "skipped": true,
       "output": null,
-      "duration_us": 4.1049999999999995
+      "duration_us": 4.172
     },
     {
       "id": "tables",
       "kind": "skipped",
       "skipped": true,
       "output": null,
-      "duration_us": 3.2279999999999998
+      "duration_us": 3.165
     }
   ],
   "asserts": [
@@ -66,5 +66,5 @@
   ],
   "passed": false,
   "result_hash": "982d2f97437985a9",
-  "total_us": 164.675
+  "total_us": 178.731
 }

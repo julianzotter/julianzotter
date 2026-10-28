@@ -1,0 +1,65 @@
+# HBV_TYP01 – Bestellschein direkt vom Google-Drive-Mount (Filesystem-MCP-Server, nur Lesen).
+# Voraussetzung (einmalig, Version gepinnt; ≥ 2025.7.1 wegen Path-Bypass-Fix):
+#   npm install --prefix <NEXUS_MCP_DIR> @modelcontextprotocol/server-filesystem@2.0.1
+# Umgebungsvariablen:
+#   NEXUS_FS_JS      = <NEXUS_MCP_DIR>/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js
+#   NEXUS_DRIVE_ROOT = Mount-Ordner, z. B. "G:\Meine Ablage\_INDEX" (Google Drive for desktop)
+# Aufruf:
+#   ec2-pipeline pipelines/hbv_typ01_from_drive.yaml --inputs inputs/drive_request.json --report-out reports/x.md
+#   inputs/drive_request.json: {"file": "<absoluter Pfad unterhalb NEXUS_DRIVE_ROOT>"}
+pipeline: hbv_typ01_from_drive
+version: "2.2"
+norm: "EN 1995-1-1 Anh. B; ONR CEN/TS 19103 (Kerven: Sekundärquelle, VERIFY); EN 1992-1-1; EN 1990 Gl. 6.10"
+report_template: ../templates/bericht_hbv_typ01.md
+inputs: {}            # {"file": …} per --inputs
+
+servers:
+  drive:
+    command: node
+    args: ["${env:NEXUS_FS_JS}", "${env:NEXUS_DRIVE_ROOT}"]
+    allow_tools: [read_text_file, get_file_info]     # nur lesend (readOnlyHint = true)
+
+steps:
+  - id: bestellschein                                  # Stufe 1-Ergebnis (JSON) vom Drive lesen
+    server: drive
+    tool: read_text_file
+    args: {path: $inputs.file}
+    parse_json: true
+    merge_into_inputs: true
+
+  - id: quelle                                          # Audit: Dateimetadaten (Größe, mtime)
+    server: drive
+    tool: get_file_info
+    args: {path: $inputs.file}
+
+  - id: gates
+    rhai_file: ../scripts/hbv_geometry_gates.rhai
+
+  - id: tcc
+    when: "gates.passed"
+    tool: hbv_tcc_beam
+    args: {system_id: $inputs.system_id, geometry: $inputs.geometry, kerven: $inputs.kerven,
+           material: $inputs.material, lasten: $inputs.lasten}
+
+  - id: tables                          # Script-Baustein: Nachweistabelle als Markdown (deterministisch)
+    when: "gates.passed"
+    rhai: |
+      fn r3(x) { (x * 1000.0).round() / 1000.0 }
+      let md = "| Nachweis | Ref. | E_d | R_d | η |\n|---|---|---:|---:|---:|\n";
+      for c in tcc.discrete.checks {
+        let flag = if c.eta > 1.0 { " ❌" } else { "" };
+        md += `| ${c.id} | ${c["ref"]} | ${r3(c.E_d)} | ${r3(c.R_d)} | ${r3(c.eta)}${flag} |` + "\n";
+      }
+      let forces = "";
+      for (f, i) in tcc.discrete.notch_forces_kN { if i > 0 { forces += " · "; } forces += r3(f).to_string(); }
+      #{ checks_md: md, forces_txt: forces,
+         abs_res_V: r3(abs(tcc.discrete.residual_V_kN) * 1.0e6), abs_res_H: r3(abs(tcc.discrete.residual_H_kN) * 1.0e6),
+         abs_res_M: r3(abs(tcc.discrete.residual_M_kNm) * 1.0e6) }
+
+asserts:
+  - 'gates.passed'
+  - 'tcc.status == "PASS"'
+  - 'abs(tcc.discrete.residual_V_kN) < 1e-6'     # ΣV = 0
+  - 'abs(tcc.discrete.residual_H_kN) < 1e-6'     # ΣH = 0 (Beton-Normalkraft = Σ Kervenkräfte)
+  - 'abs(tcc.discrete.residual_M_kNm) < 1e-6'    # ΣM = 0 in Feldmitte
+  - 'abs(tcc.deviation_w_inst_pct) < 10.0'       # Plausibilität: γ-Verfahren vs. diskret

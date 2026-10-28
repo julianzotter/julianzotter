@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "github": {
+      "httpUrl": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "Bearer ${GITHUB_MCP_PAT}" },
+      "timeout": 30000,
+      "trust": false,
+      "includeTools": [
+        "get_me", "search_repositories", "get_file_contents", "search_code", "list_branches", "list_tags",
+        "list_commits", "get_commit", "list_issues", "issue_read", "search_issues",
+        "list_pull_requests", "pull_request_read", "search_pull_requests"
+      ]
+    },
+    "drive": {
+      "command": "node",
+      "args": ["${NEXUS_FS_JS}", "${NEXUS_DRIVE_ROOT}"],
+      "trust": false,
+      "includeTools": [
+        "read_text_file", "read_multiple_files", "list_directory", "directory_tree",
+        "search_files", "get_file_info", "list_allowed_directories"
+      ]
+    },
+    "ec2": {
+      "command": "${NEXUS_EC2_MCP}",
+      "args": [],
+      "trust": true
+    }
+  }
+}

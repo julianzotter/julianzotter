@@ -38,6 +38,20 @@ class Unit(unittest.TestCase):
         g = b.number_gate("w = 9.51 mm, η = 0.95", ev)
         self.assertEqual((g["number_gate"], g["numbers_unverified"]), ("FAIL", ["0.95"]))
 
+    def test_flat_deepseek_code_format(self) -> None:
+        os.environ["NEXUS_T_KEY"], os.environ["NEXUS_T_MODEL"] = "sk-test", "m-1"
+        cfg = b.normalize_flat_format({"provider": "deepseek", "model": "env:NEXUS_T_MODEL", "apiKey": "env:NEXUS_T_KEY",
+                                       "mcpServers": {"a": {"command": "x", "enabled": True},
+                                                      "b": {"command": "y", "enabled": False}}})
+        self.assertEqual((cfg["llm"]["api_key"], cfg["llm"]["model"], cfg["llm"]["temperature"]), ("sk-test", "m-1", 0))
+        self.assertEqual(list(cfg["mcpServers"]), ["a"])
+        with self.assertRaises(b.BridgeError):
+            b.normalize_flat_format({"apiKey": "env:NEXUS_UNSET_KEY_Z", "mcpServers": {}})
+
+    def test_repo_configs_parse(self) -> None:
+        for f in [ROOT / ".deepseek-code.json", *ROOT.glob("config/*.json"), *ROOT.glob("gemini/*.json")]:
+            self.assertIsInstance(json.loads(f.read_text(encoding="utf-8"))["mcpServers"], dict, f.name)
+
     def test_permitted(self) -> None:
         s = b.McpServer("x", "true", [])
         ro, rw = {"name": "r", "annotations": {"readOnlyHint": True}}, {"name": "w", "annotations": {"readOnlyHint": False}}

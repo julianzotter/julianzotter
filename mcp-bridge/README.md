@@ -17,6 +17,9 @@ YAML ohne LLM:  ec2-pipeline hbv_typ01_from_drive.yaml ──stdio──► driv
 | `config/nexus_mcp.windows.example.json` | Bridge-Konfiguration Windows (DeepSeek + drive + ec2) |
 | `config/nexus_mcp.linux.example.json` | dito Linux/macOS |
 | `config/claude_desktop_config.windows.example.json` | gleiche Server für Claude Desktop |
+| `.deepseek-code.json` | DeepSeek + drive + ec2 im flachen Format (`apiKey: "env:…"`, `enabled`) – von der Bridge direkt lesbar |
+| `gemini/settings.remote.json`, `gemini/settings.docker.json` | Gemini CLI: GitHub-MCP (Remote bzw. Docker, read-only) + drive + ec2 |
+| `config/nexus_mcp.gemini.example.json` | Bridge mit Gemini-Modell über OpenAI-kompatiblen Endpunkt (nicht live getestet) |
 | `prompts/system_nexus_deepseek.md` | Systemprompt „Dirigent, nicht Rechner“ |
 | `tests/test_bridge.py`, `tests/fake_llm_hbv.json` | Unit- + Ende-zu-Ende-Tests (Offline-LLM-Skript, echter Filesystem-Server, echter ec2-mcp) |
 | `../ec2-mcp-bench/pipelines/hbv_typ01_from_drive.yaml` | deterministische Pipeline: Bestellschein vom Drive lesen → Gates → Rechenkern → Bericht |
@@ -54,6 +57,55 @@ Hinweise:
 - `DEEPSEEK_MODEL`: Modell-IDs wurden laut Sekundärquellen umgestellt (V4; `deepseek-chat`/`deepseek-reasoner` als Legacy) → aktuelle ID in der offiziellen Doku prüfen. Bei Thinking-Modellen mit Tool-Calls ggf. `keep_reasoning_content: true` (Doku prüfen).
 - Andere Anbieter: `base_url` + `model` + `api_key` ändern (OpenAI-kompatibles `/chat/completions`).
 
+## `.deepseek-code.json` (drive + ec2)
+
+Datei: `mcp-bridge/.deepseek-code.json`. Sie folgt dem gewünschten Format (`provider`, `model`, `apiKey: "env:…"`, `mcpServers` mit `enabled`) und enthält zusätzlich die NEXUS-Felder `read_only`, `system_prompt_file` und `audit_log`.
+
+```powershell
+py -I nexus_mcp_bridge.py --config .deepseek-code.json --list-tools
+py -I nexus_mcp_bridge.py --config .deepseek-code.json "Lies HBV\bestellschein_hbv_typ01.json und rechne hbv_tcc_beam"
+```
+
+- **Wichtig:** Das npm-Paket `deepseek-code` (v1.0.3, Drittanbieter) liest diese Datei **nicht**. Es verwendet `~/.deepseek-code/config.json` mit den Feldern apiKey, model, baseUrl, maxTokens und temperature und **unterstützt kein MCP**; im Paketquellcode kommt „mcp“ nicht vor. Die Datei funktioniert deshalb mit der NEXUS-Bridge, die genau dieses Format liest.
+- Getestet im Container: `npx` startet den Filesystem-Server 2.0.1 (10 Lese-Tools, kein `write_file`), `ec2` liefert 5 Tools. Der Direktaufruf `ec2_shear_resistance_no_reinf` ergibt 94,27968 kN/m. Fehlt `DEEPSEEK_API_KEY`, bricht die Bridge ab.
+- Unter Windows löst die Bridge `npx` per PATHEXT automatisch zu `npx.cmd` auf; ein `cmd /c` ist nicht nötig.
+
+## Gemini ↔ GitHub (MCP)
+
+| Datei | Ziel | GitHub-Server |
+|---|---|---|
+| `gemini/settings.remote.json` | `.gemini/settings.json` (Projekt) oder `~/.gemini/settings.json` | Remote-Server von GitHub `https://api.githubcopilot.com/mcp/` (Streamable HTTP, PAT im Header) |
+| `gemini/settings.docker.json` | dito | lokal: `ghcr.io/github/github-mcp-server` mit `GITHUB_READ_ONLY=1`, `GITHUB_TOOLSETS=repos,issues,pull_requests` |
+| `config/nexus_mcp.gemini.example.json` | NEXUS-Bridge mit Gemini-Modell (OpenAI-kompatibler Endpunkt der Gemini API) | Docker, read-only |
+
+Einrichtung:
+1. **Token:** Einen fine-grained PAT anlegen (GitHub → Settings → Developer settings). Freigabe nur für `julianzotter/julianzotter`, Rechte nur **Contents: Read**, **Issues: Read**, **Pull requests: Read** (Metadata: Read kommt automatisch dazu). Keinen klassischen Token mit `repo`-Scope verwenden: Der gibt Schreibrechte auf alle Repositories.
+2. `setx GITHUB_MCP_PAT "<token>"`, außerdem `NEXUS_FS_JS`, `NEXUS_DRIVE_ROOT` und `NEXUS_EC2_MCP` wie oben.
+3. Datei nach `.gemini/settings.json` kopieren. Den Projektordner in Gemini als vertrauenswürdig bestätigen; die Einstellung landet in `~/.gemini/trustedFolders.json` (`"<pfad>": "TRUST_FOLDER"`). In nicht vertrauenswürdigen Ordnern deaktiviert Gemini CLI alle MCP-Server.
+4. `gemini mcp list`, dann in der Sitzung `/mcp`.
+
+Schutzmaßnahmen:
+
+| Ebene | Maßnahme |
+|---|---|
+| Server | `GITHUB_READ_ONLY=1` (Docker-Variante) |
+| Client | `includeTools`: nur lesende GitHub- und Drive-Tools, exakter Namensabgleich, im CLI-Quellcode geprüft |
+| Bestätigung | `trust: false` für github und drive: Gemini fragt vor jedem Tool-Aufruf nach. `trust: true` nur für den nebenwirkungsfreien Rechenkern `ec2` |
+| Token | fine-grained PAT, nur lesend, nur ein Repository |
+
+Getestet mit Gemini CLI 0.66.0 (`gemini mcp list`, beide Varianten):
+- `drive` und `ec2` sind **Connected**; die Variablen `${NEXUS_…}` werden expandiert.
+- `github` ist im Container **Disconnected**: Der Proxy erlaubt keine Verbindung zu api.githubcopilot.com, und es gab nur einen Dummy-PAT. Mit echtem PAT auf dem Zielrechner neu prüfen.
+- Achtung: Gemini CLI lässt eine **nicht gesetzte Variable wörtlich stehen** (`${GITHUB_MCP_PAT}`) und meldet keinen Fehler. Erscheint der Server als Disconnected, zuerst die Umgebungsvariablen prüfen.
+
+Hinweise zur Vorlage:
+
+| Angabe in der Vorlage | Befund |
+|---|---|
+| `@modelcontextprotocol/server-github` | auf npm als **deprecated** markiert („Package no longer supported“). Nachfolger ist der offizielle `github/github-mcp-server` (Remote-Server oder Docker/Binary) |
+| `repo`-Scope | zu breit (Schreibzugriff, alle Repositories) → fine-grained PAT, nur lesend |
+| Tunnel per ngrok/Cloudflare zu einem lokalen FastAPI-Wrapper | nicht empfohlen: macht den Token-Proxy öffentlich erreichbar und ist nicht nötig, weil der Remote-MCP-Server bzw. die Docker-Variante dasselbe ohne offenen Port leistet |
+
 ## Sicherheits- und Determinismus-Regeln
 
 | Regel | Umsetzung |
@@ -73,8 +125,8 @@ cargo build --release --manifest-path ../ec2-mcp-bench/Cargo.toml
 NEXUS_FS_JS=<…>/server-filesystem/dist/index.js python3 -I -m unittest discover -s tests -v
 ```
 
-6 Tests:
-- Unit: ENV-Expansion, Zahlen-Gate, Tool-Filter
+8 Tests:
+- Unit: ENV-Expansion, Zahlen-Gate, Tool-Filter, flaches `.deepseek-code.json`-Format, Parse aller Konfigurationsdateien
 - Ende-zu-Ende:
   - Read-only-Filter
   - Scoping

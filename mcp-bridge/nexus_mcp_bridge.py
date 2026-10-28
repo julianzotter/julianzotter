@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -64,11 +65,32 @@ def expand_env(value: Any) -> Any:
     return value
 
 
+def normalize_flat_format(cfg: Json) -> Json:
+    """Flaches Format (`.deepseek-code.json`: provider/model/apiKey/baseUrl, Werte "env:NAME",
+    `enabled` je Server) → internes Format mit `llm`-Block; deaktivierte Server werden entfernt."""
+    def env_ref(v: Any) -> Any:
+        if isinstance(v, str) and v.startswith("env:"):
+            if v[4:] not in os.environ:
+                raise BridgeError(f"Umgebungsvariable {v[4:]} nicht gesetzt")
+            return os.environ[v[4:]]
+        return v
+    if "llm" not in cfg and ("apiKey" in cfg or "model" in cfg):
+        cfg["llm"] = {"provider": cfg.get("provider", "deepseek"), "model": env_ref(cfg.get("model")),
+                      "api_key": env_ref(cfg.get("apiKey", "")),
+                      "base_url": env_ref(cfg.get("baseUrl", "https://api.deepseek.com")),
+                      "temperature": cfg.get("temperature", 0), "max_steps": cfg.get("maxSteps", 12)}
+    servers = cfg.get("mcpServers")
+    if isinstance(servers, dict):
+        cfg["mcpServers"] = {k: v for k, v in servers.items() if v.get("enabled", True)}
+    return cfg
+
+
 def load_config(path: Path) -> Json:
     """Lädt JSON-Konfiguration; relative Dateipfade werden relativ zur Konfigurationsdatei aufgelöst."""
     cfg = expand_env(json.loads(path.read_text(encoding="utf-8")))
     if not isinstance(cfg, dict):
         raise BridgeError("Konfiguration muss ein JSON-Objekt sein")
+    cfg = normalize_flat_format(cfg)
     if not isinstance(cfg.get("mcpServers"), dict) or not cfg["mcpServers"]:
         raise BridgeError("Konfiguration ohne `mcpServers`")
     base = path.parent
@@ -96,7 +118,8 @@ class McpServer:
 
     def start(self) -> None:
         env = {**os.environ, **self.env}
-        self.proc = subprocess.Popen([self.command, *self.args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        exe = shutil.which(self.command) or self.command  # Windows: npx → npx.cmd über PATHEXT
+        self.proc = subprocess.Popen([exe, *self.args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, text=True, encoding="utf-8", env=env)
         self.request("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
                                     "clientInfo": {"name": "nexus-mcp-bridge", "version": "0.1"}})

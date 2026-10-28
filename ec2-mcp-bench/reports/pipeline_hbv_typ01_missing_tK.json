@@ -1,0 +1,70 @@
+{
+  "pipeline": "hbv_typ01",
+  "version": "2.1",
+  "norm": "EN 1995-1-1 Anh. B; ONR CEN/TS 19103 (Kerven: Sekundärquelle, VERIFY); EN 1992-1-1; EN 1990 Gl. 6.10",
+  "steps": [
+    {
+      "id": "gates",
+      "kind": "rhai",
+      "skipped": false,
+      "output": {
+        "messages": [
+          "G0: kerven.t_K_mm = null → Rückfrage an Nutzer"
+        ],
+        "passed": false,
+        "text": "G0: kerven.t_K_mm = null → Rückfrage an Nutzer",
+        "warnings": []
+      },
+      "duration_us": 128.09799999999998
+    },
+    {
+      "id": "tcc",
+      "kind": "skipped",
+      "skipped": true,
+      "output": null,
+      "duration_us": 4.1049999999999995
+    },
+    {
+      "id": "tables",
+      "kind": "skipped",
+      "skipped": true,
+      "output": null,
+      "duration_us": 3.2279999999999998
+    }
+  ],
+  "asserts": [
+    {
+      "expr": "gates.passed",
+      "passed": false,
+      "error": null
+    },
+    {
+      "expr": "tcc.status == \"PASS\"",
+      "passed": false,
+      "error": "Rhai: Unknown property 'status' - a getter is not registered for type '()' (line 1, position 5)"
+    },
+    {
+      "expr": "abs(tcc.discrete.residual_V_kN) < 1e-6",
+      "passed": false,
+      "error": "Rhai: Unknown property 'discrete' - a getter is not registered for type '()' (line 1, position 9)"
+    },
+    {
+      "expr": "abs(tcc.discrete.residual_H_kN) < 1e-6",
+      "passed": false,
+      "error": "Rhai: Unknown property 'discrete' - a getter is not registered for type '()' (line 1, position 9)"
+    },
+    {
+      "expr": "abs(tcc.discrete.residual_M_kNm) < 1e-6",
+      "passed": false,
+      "error": "Rhai: Unknown property 'discrete' - a getter is not registered for type '()' (line 1, position 9)"
+    },
+    {
+      "expr": "abs(tcc.deviation_w_inst_pct) < 10.0",
+      "passed": false,
+      "error": "Rhai: Unknown property 'deviation_w_inst_pct' - a getter is not registered for type '()' (line 1, position 9)"
+    }
+  ],
+  "passed": false,
+  "result_hash": "982d2f97437985a9",
+  "total_us": 164.675
+}

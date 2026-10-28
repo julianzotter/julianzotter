@@ -13,7 +13,13 @@ Status: **CANDIDATE v0.1** · Norm: EN 1992-1-1:2004 + AC:2010 (empfohlene Werte
 | `python/ec2_mcp_ref.py` | Python-Referenzserver (stdlib) – Vergleich Rust↔Python, Kreuzvalidierung |
 | `testset/ec2_testset.json` | 12 Cases (9 numerisch, 3 Robustheit) inkl. `original_claim` + `audit` |
 | `pipelines/ec2_slab_check.yaml` | Beispiel: Biegung → Stabwahl (Rhai) → ρl → Querkraft → bedingter Schritt → Asserts |
-| `reports/` | Messprotokolle (Linux x64, Cloud-Container) |
+| `src/hbv.rs`, `src/fem2l.rs` | Tool `hbv_tcc_beam`: HBV-Träger mit Kerven – γ-Verfahren (EC5 Anh. B) + diskretes Kervenmodell (Zweischichtbalken-FE, Band-Cholesky), ULS t0/t∞, SLS |
+| `pipelines/hbv_typ01.yaml` | 6-Stufen-Prozess HBV_TYP01: Gates (Rhai) → Rechenkern → deterministischer Bericht |
+| `prompts/`, `schemas/` | Stufe 1 (LLM-Parser): Prompt + JSON-Schema mit `_evidence` je Feld |
+| `scripts/hbv_geometry_gates.rhai` | Hard Gates G0–G6 (null, Kerventiefe, Vorholz, Abstand, Layout, Plausibilität, Material) |
+| `inputs/`, `templates/` | Bestellschein-Varianten (Original, REV1 l_V = 440, null-Fall) · Berichtsvorlage |
+| `examples/fem_timing.rs` | Zeitmessung FE (628 / 1572 / 6228 DOF) |
+| `reports/` | Messprotokolle + gerenderte Berichte (Linux x64, Cloud-Container) |
 
 ## Messebenen
 
@@ -28,14 +34,19 @@ Status: **CANDIDATE v0.1** · Norm: EN 1992-1-1:2004 + AC:2010 (empfohlene Werte
 
 ```bash
 cargo build --release
-cargo test --release                       # 6 Integrationstests (Testset, ΣM=0, Rust≡Python, Sandbox)
+cargo test --release                       # 15 Integrationstests (Testset, ΣM=0, Rust≡Python, Sandbox, HBV-FE, Gates)
 ./target/release/ec2-bench --iters 2000 \
   --target inproc --target jsonrpc \
   --target "stdio:$PWD/target/release/ec2-mcp" \
   --target "stdio:python3 -I $PWD/python/ec2_mcp_ref.py" \
   --json-out reports/run.json
 ./target/release/ec2-pipeline pipelines/ec2_slab_check.yaml --repeat 2000
+./target/release/ec2-pipeline pipelines/hbv_typ01.yaml \
+  --inputs inputs/hbv_typ01_rev1_lV440.json --report-out reports/bericht_hbv_typ01_rev1_lV440.md
+cargo run --release --example fem_timing
 ```
+
+HBV-Audit und Ergebnisse: `docs/26_10_28_NEXUS_HBV-TYP01_6-STUFEN-PIPELINE_TEMPLATE-AUDIT_v1.0.md`.
 
 Windows (PowerShell): `cargo build --release` erzeugt `target\release\ec2-mcp.exe` (statisches Single-Binary,
 keine Laufzeit nötig). Target-Kommando: `--target "stdio:C:\pfad\ec2-mcp.exe"`; Python: `--target "stdio:py -I python\ec2_mcp_ref.py"`.

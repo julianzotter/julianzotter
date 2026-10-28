@@ -3,6 +3,8 @@
 
 pub mod bench;
 pub mod ec2;
+pub mod fem2l;
+pub mod hbv;
 pub mod mcp;
 pub mod pipeline;
 
@@ -22,7 +24,19 @@ pub const TOOLS: &[(&str, &str, &[&str])] = &[
     ("ec2_punching_shear_column_face",
      "Durchstanzen am Stützenanschnitt u0, EN 1992-1-1 §6.4.5(3) Gl. 6.53",
      &["V_Ed_kN", "beta", "u_0_mm", "d_mm", "f_ck_MPa"]),
+    ("hbv_tcc_beam",
+     "HBV-Einfeldträger mit Kerven: γ-Verfahren EN 1995-1-1 Anh. B + diskretes Kervenmodell (FE), ULS t0/t∞, SLS",
+     &["system_id", "geometry", "kerven", "material", "lasten"]),
 ];
+
+/// JSON-Typ eines Pflichtparameters für `tools/list` (verschachtelte Objekte vs. Zahlen/Strings).
+fn param_type(name: &str) -> &'static str {
+    match name {
+        "geometry" | "kerven" | "material" | "lasten" => "object",
+        "system_id" => "string",
+        _ => "number",
+    }
+}
 
 /// Ruft ein Tool mit JSON-Argumenten auf (in-process). Fehler → Err(String), nie Panik.
 pub fn dispatch(tool: &str, args: &Value) -> Result<Value, String> {
@@ -41,6 +55,7 @@ pub fn dispatch(tool: &str, args: &Value) -> Result<Value, String> {
         "ec2_shear_vrdc_en" => run(args, ec2::shear_vrdc_en),
         "ec2_shear_resistance_no_reinf" => run(args, ec2::shear_vrd1_env),
         "ec2_punching_shear_column_face" => run(args, ec2::punching_column_face),
+        "hbv_tcc_beam" => run(args, hbv::hbv_tcc_beam),
         other => Err(format!("UnknownTool: {other}")),
     }
 }
@@ -51,7 +66,7 @@ pub fn tools_list() -> Value {
         .iter()
         .map(|(name, desc, req)| {
             let props: serde_json::Map<String, Value> =
-                req.iter().map(|r| (r.to_string(), json!({"type": "number"}))).collect();
+                req.iter().map(|r| (r.to_string(), json!({"type": param_type(r)}))).collect();
             json!({
                 "name": name,
                 "description": desc,

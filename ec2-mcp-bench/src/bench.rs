@@ -48,9 +48,10 @@ pub struct StdioServer {
 }
 
 impl StdioServer {
-    /// Kommando als ein String (an Leerzeichen getrennt; Pfade ohne Leerzeichen).
+    /// Kommando als ein String; Pfade mit Leerzeichen in "…" setzen
+    /// (z. B. `"C:\\Program Files\\Python313\\python.exe" -I ref.py`).
     pub fn spawn(cmd: &str) -> Result<Self, String> {
-        let parts: Vec<String> = cmd.split_whitespace().map(String::from).collect();
+        let parts = split_cmd(cmd)?;
         let (prog, rest) = parts.split_first().ok_or("leeres Kommando")?;
         Self::spawn_argv(prog, rest)
     }
@@ -104,6 +105,23 @@ impl Target for StdioServer {
 
 impl Drop for StdioServer {
     fn drop(&mut self) { let _ = self.child.kill(); let _ = self.child.wait(); }
+}
+
+/// Zerlegt eine Kommandozeile an Leerzeichen; "…" gruppiert (ohne Escape-Sequenzen).
+pub fn split_cmd(cmd: &str) -> Result<Vec<String>, String> {
+    let (mut parts, mut cur, mut quoted, mut has) = (Vec::new(), String::new(), false, false);
+    for c in cmd.chars() {
+        match c {
+            '"' => { quoted = !quoted; has = true; }
+            c if c.is_whitespace() && !quoted => {
+                if has { parts.push(std::mem::take(&mut cur)); has = false; }
+            }
+            c => { cur.push(c); has = true; }
+        }
+    }
+    if quoted { return Err(format!("unvollständige Anführungszeichen in '{cmd}'")); }
+    if has { parts.push(cur); }
+    Ok(parts)
 }
 
 fn rpc_request(id: u64, method: &str, params: Value) -> String {

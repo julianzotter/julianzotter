@@ -49,3 +49,12 @@ fn env_expansion_fail_closed() {
     assert!(pipeline::expand_env("${env:NEXUS_TEST_UNSET_42}").is_err());
 }
 
+
+#[test]
+fn split_cmd_handles_quoted_windows_paths() {
+    use ec2_mcp_bench::bench::split_cmd;
+    assert_eq!(split_cmd(r#""C:\Program Files\Python313\python.exe" -I "C:\a b\ref.py""#).unwrap(),
+               vec![r"C:\Program Files\Python313\python.exe", "-I", r"C:\a b\ref.py"]);
+    assert_eq!(split_cmd("python3 -I ref.py").unwrap(), vec!["python3", "-I", "ref.py"]);
+    assert!(split_cmd("\"offen").is_err());
+}

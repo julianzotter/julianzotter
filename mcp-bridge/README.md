@@ -118,6 +118,14 @@ Hinweise zur Vorlage:
 | Zahlen-Gate | jede Zahl der Endantwort muss (auf ihre Nachkommastellen gerundet) in Tool-Ergebnissen, Anfrage oder Systemprompt vorkommen → sonst `number_gate: FAIL`, Exit 2 |
 | LLM-Parameter | `temperature: 0`; Rechnung ausschließlich im Rust-Kern |
 
+## Selbsttest auf dem Zielrechner
+
+`tools\nexus_selfcheck.cmd` (Doppelklick) oder `py -3 -I tools\nexus_selfcheck.py` (Repo-Wurzel).
+
+- Prüft in 17 Schritten Werkzeuge, Umgebungsvariablen, Drive-Mount, Filesystem-Server, Rust-Build und -Tests, Bridge, ec2-bench, beide MCP-Handshakes, `.deepseek-code.json`, die Pipelines (lokal und vom Drive), DeepSeek- und Gemini-Live-Lauf, Gemini CLI und GitHub.
+- **Bricht nie ab.** Jede Abweichung wird als Vermerk in `reports/selfcheck/selfcheck_<host>_<zeit>.md` geschrieben.
+- Details: `docs/26_11_23_NEXUS_SELBSTTEST_ZIELRECHNER_v1.0.md`.
+
 ## Tests
 
 ```bash

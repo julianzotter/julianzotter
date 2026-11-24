@@ -1,0 +1,13 @@
+{
+  "_comment": "Hub = NEXUS_SSOT_ROOT (lokal, nicht synchronisiert). Max. EIN aktiver bisync-Job. Remote-Namen = rclone-Config-Namen.",
+  "jobs": [
+    {"name": "gdrive-bisync", "mode": "bisync", "local": "WORK",
+     "remote": "gdrive:_developement/LLM-LOCAL-SSOT/WORK",
+     "extra": ["--drive-skip-gdocs"]},
+    {"name": "sharepoint-backup", "mode": "sync", "local": "WORK",
+     "remote": "sharepoint:NEXUS/WORK", "enabled": false,
+     "extra": ["--ignore-size", "--ignore-checksum"]},
+    {"name": "dropbox-backup", "mode": "sync", "local": "WORK",
+     "remote": "dropbox:NEXUS/WORK", "enabled": false}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "_comment": "Gemini über die OpenAI-kompatible Schnittstelle der Gemini API (nicht live getestet). GitHub über lokalen Docker-Server (read-only).",
+  "llm": {
+    "provider": "gemini",
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "${env:GEMINI_MODEL}",
+    "api_key": "${env:GEMINI_API_KEY}",
+    "temperature": 0,
+    "max_steps": 12
+  },
+  "system_prompt_file": "../prompts/system_nexus_deepseek.md",
+  "audit_log": "../logs/mcp_bridge_audit.jsonl",
+  "mcpServers": {
+    "github": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "-e", "GITHUB_READ_ONLY", "-e", "GITHUB_TOOLSETS",
+               "ghcr.io/github/github-mcp-server"],
+      "env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_MCP_PAT}", "GITHUB_READ_ONLY": "1", "GITHUB_TOOLSETS": "repos,issues,pull_requests"},
+      "read_only": true
+    },
+    "drive": {"command": "node", "args": ["${env:NEXUS_FS_JS}", "${env:NEXUS_DRIVE_ROOT}"], "read_only": true},
+    "ec2": {"command": "${env:NEXUS_EC2_MCP}", "args": [], "read_only": true}
+  }
+}

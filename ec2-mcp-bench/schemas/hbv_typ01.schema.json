@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus-ai-aec/hbv_typ01.schema.json",
+  "title": "HBV_TYP01 Bestellschein (Stufe 1 → Stufe 2)",
+  "description": "Strikter Vertrag LLM-Parser → deterministischer Kern. Einheiten im Schlüsselnamen. null = im Text nicht vorhanden (→ Gate G0 Rückfrage).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["system_id", "geometry", "kerven", "material", "lasten", "_evidence"],
+  "properties": {
+    "system_id": {"type": "string", "pattern": "^HBV_TYP01"},
+    "geometry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["L_sp_mm", "b_wood_mm", "h_wood_mm", "b_concrete_mm", "h_concrete_mm"],
+      "properties": {
+        "L_sp_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "b_wood_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "h_wood_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "b_concrete_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "h_concrete_mm": {"type": ["number", "null"], "exclusiveMinimum": 0}
+      }
+    },
+    "kerven": {
+      "type": "object", "additionalProperties": false,
+      "required": ["anzahl", "b_K_mm", "l_K_mm", "t_K_mm", "l_V_mm", "l_s_mm"],
+      "properties": {
+        "anzahl": {"type": ["integer", "null"], "minimum": 2, "multipleOf": 2},
+        "b_K_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "l_K_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "t_K_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "l_V_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "l_s_mm": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Achsabstand der Kerven"}
+      }
+    },
+    "material": {
+      "type": "object", "additionalProperties": false, "required": ["holz", "beton"],
+      "properties": {
+        "holz": {"enum": ["GL24h", "GL28h", "GL30h", null]},
+        "beton": {"enum": ["C25/30", "C30/37", "C35/45", null]}
+      }
+    },
+    "lasten": {
+      "type": "object", "additionalProperties": false, "required": ["g_k_kN_m", "q_k_kN_m"],
+      "properties": {
+        "g_k_kN_m": {"type": ["number", "null"], "minimum": 0, "description": "inkl. Eigengewicht? → im Bestellschein explizit angeben"},
+        "q_k_kN_m": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "_evidence": {
+      "type": "object",
+      "description": "Je extrahiertem Feld (Pfad, z. B. 'kerven.t_K_mm') das wörtliche Zitat aus dem Bestellschein inkl. Originaleinheit.",
+      "additionalProperties": {"type": "string"}
+    }
+  }
+}

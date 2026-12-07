@@ -1,0 +1,29 @@
+{
+  "system_id": "HBV_TYP01_NULL",
+  "geometry": {
+    "L_sp_mm": 7780,
+    "b_wood_mm": 200,
+    "h_wood_mm": 360,
+    "b_concrete_mm": 675,
+    "h_concrete_mm": 140
+  },
+  "kerven": {
+    "anzahl": 8,
+    "b_K_mm": 160,
+    "l_K_mm": 240,
+    "t_K_mm": null,
+    "l_V_mm": 420,
+    "l_s_mm": 850
+  },
+  "material": {
+    "holz": "GL24h",
+    "beton": "C30/37"
+  },
+  "lasten": {
+    "g_k_kN_m": 4.39,
+    "q_k_kN_m": 4.05
+  },
+  "_evidence": {
+    "_source": "manuell aus Nutzer-Template (Chat 2026-10-28) übernommen; kein Original-Bestellscheintext"
+  }
+}

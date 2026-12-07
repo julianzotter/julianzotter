@@ -1,0 +1,3 @@
+le_max =   50 mm | DOF =   628 | Assemblierung+Lösung+Post:     47.9 µs | w_max = 10.3196 mm
+le_max =   20 mm | DOF =  1572 | Assemblierung+Lösung+Post:     97.7 µs | w_max = 10.3196 mm
+le_max =    5 mm | DOF =  6228 | Assemblierung+Lösung+Post:    387.0 µs | w_max = 10.3192 mm

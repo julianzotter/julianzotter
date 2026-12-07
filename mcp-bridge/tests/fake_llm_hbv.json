@@ -1,0 +1,12 @@
+[
+  {"role": "assistant", "content": null, "tool_calls": [
+    {"id": "c1", "type": "function", "function": {"name": "drive__read_text_file",
+      "arguments": "{\"path\": \"__DRIVE_FILE__\"}"}}]},
+  {"role": "assistant", "content": null, "tool_calls": [
+    {"id": "c2", "type": "function", "function": {"name": "ec2__hbv_tcc_beam",
+      "arguments": "__HBV_ARGS__"}},
+    {"id": "c3", "type": "function", "function": {"name": "drive__write_file",
+      "arguments": "{\"path\": \"__DRIVE_FILE__\", \"content\": \"x\"}"}}]},
+  {"role": "assistant", "content": "HBV_TYP01_REV1: w_inst = 9.51 mm, η_max = 1.108 → FAIL (Kerve)."},
+  {"role": "assistant", "content": "unbenutzt"}
+]

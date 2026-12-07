@@ -37,6 +37,14 @@ PROTOCOL_VERSION = "2025-06-18"
 Json = dict[str, Any]
 ENV_RE = re.compile(r"\$\{env:([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 NUM_RE = re.compile(r"(?<![\w.])[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?")
+# Normbezeichner (keine Messwerte): EN 1995-1-1, ÖNORM B 1992-1-1, ONR CEN/TS 19103, DIN 1052, EC5 §6.2.3, Gl. 6.17
+NORM_RE = re.compile(r"(?:\b(?:EN|ENV|ÖNORM|OENORM|ONR|DIN|ISO|CEN/TS|TS|EC|Eurocode)\s*[A-Z]?\s*\d+(?:[-./]\d+)*"
+                     r"|§\s*\d+(?:\.\d+)*(?:\(\d+\))?|\b(?:Gl|Tab|Abs|Anh)\.\s*[A-Z]?\d+(?:\.\d+)*[A-Z]?"
+                     # Material-/Festigkeitsklassen: C25/30, LC30/33, GL24h, C24, D40, B500B, S355
+                     r"|\b(?:L?C\d{2,3}/\d{2,3}|GL\d{2}[hc]|[CDT]\d{2}|B\d{3}[A-C]?|S\d{3}(?:[A-Z]+\d?)?)\b)")
+UNIT_SCALES = (1e3, 1e-3)  # zulässige Einheitenumrechnung: m↔mm, kN↔N, kNm↔Nm
+INDEX_RE = re.compile(r"\[\d+\]")  # Feldpfade wie checks[16] sind Verweise, keine Messwerte
+RETRY_STATUS = (429, 500, 502, 503, 504)
 
 
 class BridgeError(RuntimeError):
@@ -219,19 +227,33 @@ def http_llm(llm_cfg: Json) -> LlmFn:
     if not key:
         raise BridgeError("llm.api_key leer (DEEPSEEK_API_KEY setzen)")
 
-    def call(messages: list[Json], tools: list[Json]) -> Json:
-        body = {"model": llm_cfg["model"], "messages": messages, "tools": tools,
-                "temperature": llm_cfg.get("temperature", 0), "stream": False}
-        req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
+    def once(body: bytes) -> Json:
+        req = urllib.request.Request(url, data=body, method="POST", headers={
             "Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-        try:
-            with urllib.request.urlopen(req, timeout=llm_cfg.get("timeout_s", 120)) as r:
-                message: Json = json.loads(r.read())["choices"][0]["message"]
-                return message
-        except urllib.error.HTTPError as e:
-            raise BridgeError(f"LLM HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
-        except urllib.error.URLError as e:
-            raise BridgeError(f"LLM nicht erreichbar ({url}): {e.reason}") from e
+        with urllib.request.urlopen(req, timeout=llm_cfg.get("timeout_s", 120)) as r:
+            message: Json = json.loads(r.read())["choices"][0]["message"]
+            return message
+
+    def call(messages: list[Json], tools: list[Json]) -> Json:
+        body = json.dumps({"model": llm_cfg["model"], "messages": messages, "tools": tools,
+                           "temperature": llm_cfg.get("temperature", 0), "stream": False}).encode()
+        retries = int(llm_cfg.get("retries", 3))
+        for attempt in range(retries + 1):  # Backoff 2/4/8 s bei Überlast (429/5xx)
+            try:
+                return once(body)
+            except urllib.error.HTTPError as e:
+                if e.code in RETRY_STATUS and attempt < retries:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
+                raise BridgeError(f"LLM HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
+            except urllib.error.URLError as e:
+                raise BridgeError(f"LLM nicht erreichbar ({url}): {e.reason}") from e
+            except (ConnectionError, TimeoutError) as e:  # Reset/Timeout beim Lesen → wie 5xx wiederholen
+                if attempt < retries:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
+                raise BridgeError(f"LLM-Verbindung abgebrochen ({url}): {type(e).__name__}: {e}") from e
+        raise BridgeError("unerreichbar")  # pragma: no cover
     return call
 
 
@@ -300,18 +322,37 @@ def _numbers(text: str) -> list[str]:
     return [m.group(0).replace(",", ".") for m in NUM_RE.finditer(text)]
 
 
+def _matches(val: float, tol: float, pool: list[float], scale: float = 1.0) -> bool:
+    return any(abs(val - p * scale) <= tol for p in pool)
+
+
+def _clean(text: str) -> str:
+    """Typografisches Minus → '-', Normbezeichner und Array-Indizes entfernen."""
+    return INDEX_RE.sub(" ", NORM_RE.sub(" ", text.replace("\u2212", "-")))
+
+
 def number_gate(answer: str, evidence: list[str]) -> Json:
-    """Jede Zahl der Antwort muss (gerundet auf ihre Nachkommastellen) in einer Quelle vorkommen."""
-    pool = [float(n) for e in evidence for n in _numbers(e)]
-    unverified = []
-    for tok in _numbers(answer):
+    """Jede Zahl der Antwort muss (gerundet auf ihre Nachkommastellen) in einer Quelle vorkommen.
+    Normbezeichner/Indizes zählen nicht; Einheitenumrechnung ×/÷1000 ist zulässig (ausgewiesen);
+    nur im Vorzeichen abweichende Zahlen → REVIEW (Zug/Druck!), sonst nicht belegte Zahlen → FAIL."""
+    pool = [float(n) for e in evidence for n in _numbers(_clean(e))]
+    unverified, scaled, sign = [], [], []
+    tokens = _numbers(_clean(answer))
+    for tok in tokens:
         val = float(tok)
         dec = len(tok.split(".")[1]) if "." in tok and "e" not in tok.lower() else 0
         tol = 0.5 * 10 ** (-dec) + 1e-12
-        if not any(abs(val - p) <= tol for p in pool):
+        if _matches(val, tol, pool):
+            continue
+        if any(_matches(val, tol, pool, f) for f in UNIT_SCALES):
+            scaled.append(tok)
+        elif _matches(-val, tol, pool):
+            sign.append(tok)
+        else:
             unverified.append(tok)
-    return {"numbers_checked": len(_numbers(answer)), "numbers_unverified": unverified,
-            "number_gate": "PASS" if not unverified else "FAIL"}
+    gate = "FAIL" if unverified else "REVIEW" if sign else "PASS"
+    return {"numbers_checked": len(tokens), "numbers_unverified": unverified, "numbers_unit_scaled": scaled,
+            "numbers_sign_differs": sign, "number_gate": gate}
 
 
 # --------------------------------------------------------------------------------------------
@@ -341,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
         llm = scripted_llm(a.llm_script) if a.llm_script else http_llm(cfg["llm"])
         result = run_agent(a.prompt, servers, llm, cfg)
         print(json.dumps(result, ensure_ascii=False, indent=2))
-        return 0 if result["number_gate"] == "PASS" else 2
+        return {"PASS": 0, "REVIEW": 4}.get(result["number_gate"], 2)
     finally:
         for s in servers.values():
             s.stop()

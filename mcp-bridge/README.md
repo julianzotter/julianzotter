@@ -19,7 +19,7 @@ YAML ohne LLM:  ec2-pipeline hbv_typ01_from_drive.yaml ──stdio──► driv
 | `config/claude_desktop_config.windows.example.json` | gleiche Server für Claude Desktop |
 | `.deepseek-code.json` | DeepSeek + drive + ec2 im flachen Format (`apiKey: "env:…"`, `enabled`) – von der Bridge direkt lesbar |
 | `gemini/settings.remote.json`, `gemini/settings.docker.json` | Gemini CLI: GitHub-MCP (Remote bzw. Docker, read-only) + drive + ec2 |
-| `config/nexus_mcp.gemini.example.json` | Bridge mit Gemini-Modell über OpenAI-kompatiblen Endpunkt (nicht live getestet) |
+| `config/nexus_mcp.gemini.example.json` | Bridge mit Gemini-Modell über OpenAI-kompatiblen Endpunkt (live getestet) |
 | `prompts/system_nexus_deepseek.md` | Systemprompt „Dirigent, nicht Rechner“ |
 | `tests/test_bridge.py`, `tests/fake_llm_hbv.json` | Unit- + Ende-zu-Ende-Tests (Offline-LLM-Skript, echter Filesystem-Server, echter ec2-mcp) |
 | `../ec2-mcp-bench/pipelines/hbv_typ01_from_drive.yaml` | deterministische Pipeline: Bestellschein vom Drive lesen → Gates → Rechenkern → Bericht |
@@ -40,7 +40,7 @@ setx NEXUS_FS_JS      "$env:USERPROFILE\nexus-mcp\node_modules\@modelcontextprot
 setx NEXUS_DRIVE_ROOT "G:\Meine Ablage\_INDEX"          # Laufwerk/Ordner von Google Drive for desktop prüfen
 setx NEXUS_EC2_MCP    "$env:USERPROFILE\nexus-mcp\bin\ec2-mcp.exe"
 setx DEEPSEEK_API_KEY "<key>"                            # nie in Dateien/Repo
-setx DEEPSEEK_MODEL   "<aktuelle Modell-ID lt. api-docs.deepseek.com>"
+setx DEEPSEEK_MODEL   "deepseek-flash"                   # oder deepseek-v4-pro (Stand 2026-12-07, GET /models)
 
 # 4  Konfiguration
 cd <repo>\mcp-bridge; copy config\nexus_mcp.windows.example.json config\nexus_mcp.json
@@ -54,7 +54,9 @@ py -I nexus_mcp_bridge.py --config config\nexus_mcp.json "Lies HBV\bestellschein
 Hinweise:
 - `command: "node"` + Pfad zur `index.js` statt `npx`: kein Download zur Laufzeit, Version fix, kein `cmd /c`-Umweg (Windows-GUI-Clients erben PATH oft nicht → dann vollen Pfad zu `node.exe` eintragen).
 - Google Drive for desktop im Modus „Streamen“: Dateien werden beim ersten Lesen geladen. Für `_INDEX` „Offline verfügbar machen“ → reproduzierbare Latenz, Lesen auch ohne Netz.
-- `DEEPSEEK_MODEL`: Modell-IDs wurden laut Sekundärquellen umgestellt (V4; `deepseek-chat`/`deepseek-reasoner` als Legacy) → aktuelle ID in der offiziellen Doku prüfen. Bei Thinking-Modellen mit Tool-Calls ggf. `keep_reasoning_content: true` (Doku prüfen).
+- Modell-IDs (live geprüft am 2026-12-07):
+  - DeepSeek: `GET /models` liefert nur `deepseek-flash` und `deepseek-v4-pro`; `deepseek-chat` existiert nicht mehr. Default `deepseek-flash`.
+  - Gemini: `gemini-2.5-flash` ist für neue Nutzer gesperrt (404). Verwende `gemini-3.5-flash-lite` (Default) oder `gemini-3.5-flash`.
 - Andere Anbieter: `base_url` + `model` + `api_key` ändern (OpenAI-kompatibles `/chat/completions`).
 
 ## `.deepseek-code.json` (drive + ec2)
@@ -115,7 +117,8 @@ Hinweise zur Vorlage:
 | Allowlist | `allow_tools: [...]` hat Vorrang vor `read_only` (Schreiben nur explizit) |
 | Keine Secrets in Dateien | `${env:NAME}` / `${env:NAME:-default}`; fehlende Variable → Abbruch |
 | Audit | jede Tool-Ausführung als JSONL: Zeit, Server, Tool, Argumente, SHA-256 + Größe des Ergebnisses, Dauer, Fehlerstatus |
-| Zahlen-Gate | jede Zahl der Endantwort muss (auf ihre Nachkommastellen gerundet) in Tool-Ergebnissen, Anfrage oder Systemprompt vorkommen → sonst `number_gate: FAIL`, Exit 2 |
+| Zahlen-Gate | Jede Zahl der Endantwort muss, gerundet auf ihre Nachkommastellen, in den Tool-Ergebnissen, der Anfrage oder dem Systemprompt vorkommen. Ignoriert werden Norm- und Paragraphenangaben, Material- und Festigkeitsklassen sowie Indizes wie `[16]`. Einheitenumrechnung ×/÷1000 ist erlaubt und wird ausgewiesen. Weicht nur das Vorzeichen ab → `REVIEW` (Exit 4); nicht belegte Zahlen → `FAIL` (Exit 2) |
+| Robustheit | Bei HTTP 429/5xx, Verbindungsabbruch oder Timeout bis zu 3 Wiederholungen (2/4/8 s Pause) |
 | LLM-Parameter | `temperature: 0`; Rechnung ausschließlich im Rust-Kern |
 
 ## Selbsttest auf dem Zielrechner
@@ -126,6 +129,23 @@ Hinweise zur Vorlage:
 - **Bricht nie ab.** Jede Abweichung wird als Vermerk in `reports/selfcheck/selfcheck_<host>_<zeit>.md` geschrieben.
 - Details: `docs/26_11_23_NEXUS_SELBSTTEST_ZIELRECHNER_v1.0.md`.
 
+## Live-Läufe (`tools/nexus_liverun_matrix.py`)
+
+```bash
+NEXUS_FS_JS=… NEXUS_EC2_MCP=… DEEPSEEK_API_KEY=… GEMINI_API_KEY=… python3 -I tools/nexus_liverun_matrix.py --repeat 3
+```
+
+Je Modell N× die volle Kette (Bestellschein über `drive` → `ec2__hbv_tcc_beam` → Bericht) und 1× Provokation (Schätzung ohne Tool). Ergebnis: `reports/liveruns/`.
+
+Stand 2026-12-07, 12/12 Kette PASS mit Referenzwerten getroffen; Provokation bei allen Modellen ohne Schätzung:
+
+| Modell | Kette | Ø s |
+|---|---:|---:|
+| deepseek-flash | 3/3 | 5,2 |
+| deepseek-v4-pro | 3/3 | 8,2 |
+| gemini-3.5-flash-lite | 3/3 | 13,0 |
+| gemini-3.5-flash | 2/3 | 83,5 (3. Lauf: Kontingent erschöpft, HTTP 429) |
+
 ## Tests
 
 ```bash
@@ -133,7 +153,7 @@ cargo build --release --manifest-path ../ec2-mcp-bench/Cargo.toml
 NEXUS_FS_JS=<…>/server-filesystem/dist/index.js python3 -I -m unittest discover -s tests -v
 ```
 
-8 Tests:
+9 Tests:
 - Unit: ENV-Expansion, Zahlen-Gate, Tool-Filter, flaches `.deepseek-code.json`-Format, Parse aller Konfigurationsdateien
 - Ende-zu-Ende:
   - Read-only-Filter

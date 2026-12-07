@@ -1,6 +1,6 @@
 {
   "provider": "deepseek",
-  "model": "env:DEEPSEEK_MODEL",
+  "model": "${env:DEEPSEEK_MODEL:-deepseek-flash}",
   "apiKey": "env:DEEPSEEK_API_KEY",
   "baseUrl": "https://api.deepseek.com",
   "temperature": 0,

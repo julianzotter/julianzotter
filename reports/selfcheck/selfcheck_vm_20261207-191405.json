@@ -1,0 +1,156 @@
+[
+  {
+    "sid": "S01",
+    "title": "Werkzeuge & Versionen",
+    "status": "PASS",
+    "detail": "python: Python 3.13.18; node: v22.23.5; npm: 10.9.9; cargo: cargo 1.97.0 (c980f4866 2026-06-30); rustc: rustc 1.97.0 (2d8144b78 2026-07-07); git: git version 2.43.0; docker: Docker version 29.9.3, build 5457199; gemini: 0.72.1",
+    "vermerke": [],
+    "seconds": 2.5
+  },
+  {
+    "sid": "S02",
+    "title": "Umgebungsvariablen",
+    "status": "WARN",
+    "detail": "NEXUS_DRIVE_ROOT: <scratch>/drive/Meine Ablage/_INDEX; NEXUS_FS_JS: <scratch>/nexus-mcp/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js; NEXUS_EC2_MCP: — nicht gesetzt; DEEPSEEK_API_KEY: gesetzt (14 Zeichen); DEEPSEEK_MODEL: — nicht gesetzt; GITHUB_MCP_PAT: — nicht gesetzt; GEMINI_API_KEY: gesetzt (14 Zeichen); GEMINI_MODEL: — nicht gesetzt",
+    "vermerke": [
+      "NEXUS_EC2_MCP nicht gesetzt (setx NEXUS_EC2_MCP \"…\")",
+      "DEEPSEEK_MODEL nicht gesetzt → zugehöriger Live-Test wird übersprungen",
+      "GITHUB_MCP_PAT nicht gesetzt → zugehöriger Live-Test wird übersprungen",
+      "GEMINI_MODEL nicht gesetzt → zugehöriger Live-Test wird übersprungen"
+    ],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S03",
+    "title": "Google-Drive-Mount",
+    "status": "PASS",
+    "detail": "<scratch>/drive/Meine Ablage/_INDEX: 1 Einträge.",
+    "vermerke": [
+      "Offline-Verfügbarkeit von _INDEX manuell prüfen (Rechtsklick → Offline verfügbar)"
+    ],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S04",
+    "title": "Filesystem-MCP-Server",
+    "status": "PASS",
+    "detail": "<scratch>/nexus-mcp/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js (v2.0.1)",
+    "vermerke": [],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S05",
+    "title": "Rust-Build (ec2-mcp, ec2-pipeline, ec2-bench)",
+    "status": "PASS",
+    "detail": "Binaries: ['cargo', 'docker', 'ec2-bench', 'ec2-mcp', 'ec2-pipeline', 'gemini', 'git', 'node', 'npm', 'python', 'rustc']; fehlend: []",
+    "vermerke": [
+      "NEXUS_EC2_MCP nicht gesetzt → verwende /home/user/julianzotter/ec2-mcp-bench/target/release/ec2-mcp (dauerhaft setzen)"
+    ],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S06",
+    "title": "cargo test",
+    "status": "PASS",
+    "detail": "19 bestanden, 0 fehlgeschlagen",
+    "vermerke": [],
+    "seconds": 1.1
+  },
+  {
+    "sid": "S07",
+    "title": "Bridge-Tests (Python)",
+    "status": "PASS",
+    "detail": "Ran 9, rc=0",
+    "vermerke": [],
+    "seconds": 0.6
+  },
+  {
+    "sid": "S08",
+    "title": "ec2-bench (Rust vs. Python, Latenz)",
+    "status": "PASS",
+    "detail": "48 Läufe, 0 FAIL; Kaltstart Rust/Python [ms]: ['1.92', '26.02']",
+    "vermerke": [],
+    "seconds": 0.6
+  },
+  {
+    "sid": "S09",
+    "title": "MCP-Handshake ec2",
+    "status": "PASS",
+    "detail": "5 Tools (readOnly), V_Rd1 = 94.27968 kN/m: True",
+    "vermerke": [],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S10",
+    "title": "MCP-Handshake drive + Scoping",
+    "status": "PASS",
+    "detail": "10 Lese-Tools, Schreib-Tools ausgeblendet: True, Scoping (Repo-README außerhalb) abgewiesen: True, Einträge: 1",
+    "vermerke": [],
+    "seconds": 0.2
+  },
+  {
+    "sid": "S11",
+    "title": ".deepseek-code.json (--list-tools)",
+    "status": "PASS",
+    "detail": "drive: 10 Tools, ec2: 5 Tools",
+    "vermerke": [],
+    "seconds": 1.1
+  },
+  {
+    "sid": "S12",
+    "title": "Pipelines lokal + Referenz-Hashes",
+    "status": "PASS",
+    "detail": "rev1 w_inst Δ=0.0e+00 mm; Hash-Abweichungen: 0/4",
+    "vermerke": [],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S13",
+    "title": "Pipeline vom Drive",
+    "status": "PASS",
+    "detail": "Schritte: ['mcp:drive/read_text_file', 'mcp:drive/get_file_info', 'rhai', 'tool:hbv_tcc_beam', 'rhai']; Status Rechenkern: FAIL",
+    "vermerke": [],
+    "seconds": 0.2
+  },
+  {
+    "sid": "S14",
+    "title": "DeepSeek live (Bridge)",
+    "status": "PASS",
+    "detail": "[deepseek-flash] Antwort: 'V_Rd1 = 94.28 kN/m (Tool: `ec2_shear_resistance_no_reinf.V_Rd1_kN` = 94.27968)'; Gate PASS; Schritte 2",
+    "vermerke": [
+      "DEEPSEEK_MODEL nicht gesetzt → Default deepseek-flash (Stand 2026-12-07)"
+    ],
+    "seconds": 2.8
+  },
+  {
+    "sid": "S15",
+    "title": "Gemini-API live (Bridge)",
+    "status": "PASS",
+    "detail": "[gemini-3.5-flash-lite] Antwort: 'V_Rd1 = 94.28 kN/m'; Gate PASS; Schritte 2",
+    "vermerke": [
+      "GEMINI_MODEL nicht gesetzt → Default gemini-3.5-flash-lite (Stand 2026-12-07)"
+    ],
+    "seconds": 8.8
+  },
+  {
+    "sid": "S16",
+    "title": "Gemini CLI: gemini mcp list",
+    "status": "WARN",
+    "detail": "remote: {'github': 'Disconnected', 'drive': 'Connected', 'ec2': 'Connected'}; docker: {'github': 'Disconnected', 'drive': 'Connected', 'ec2': 'Connected'}",
+    "vermerke": [
+      "Gemini remote: github = Disconnected (PAT gesetzt: False)",
+      "Gemini docker: github = Disconnected (PAT gesetzt: False, Docker: True)"
+    ],
+    "seconds": 3.9
+  },
+  {
+    "sid": "S17",
+    "title": "GitHub: REST, Remote-MCP, Docker-MCP",
+    "status": "SKIP",
+    "detail": "GITHUB_MCP_PAT nicht gesetzt",
+    "vermerke": [
+      "GitHub-MCP-Test offen (fine-grained PAT, nur lesend)"
+    ],
+    "seconds": 0.0
+  }
+]

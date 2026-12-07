@@ -51,13 +51,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.711,
-        "mean_us": 0.3086599999999996,
-        "median_us": 0.301,
-        "min_us": 0.28900000000000003,
+        "max_us": 1.0210000000000001,
+        "mean_us": 0.434666666666667,
+        "median_us": 0.38299999999999995,
+        "min_us": 0.371,
         "n": 300,
-        "p95_us": 0.337,
-        "p99_us": 0.348
+        "p95_us": 0.658,
+        "p99_us": 0.706
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -93,13 +93,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.432,
-        "mean_us": 0.30813666666666595,
-        "median_us": 0.30400000000000005,
-        "min_us": 0.28900000000000003,
+        "max_us": 1.34,
+        "mean_us": 0.4037300000000007,
+        "median_us": 0.39,
+        "min_us": 0.374,
         "n": 300,
-        "p95_us": 0.33599999999999997,
-        "p99_us": 0.352
+        "p95_us": 0.432,
+        "p99_us": 0.709
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -147,13 +147,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 20.32,
-        "mean_us": 0.3937299999999995,
-        "median_us": 0.309,
-        "min_us": 0.29400000000000004,
+        "max_us": 124.113,
+        "mean_us": 0.8552566666666674,
+        "median_us": 0.39799999999999996,
+        "min_us": 0.378,
         "n": 300,
-        "p95_us": 0.426,
-        "p99_us": 0.523
+        "p95_us": 0.6799999999999999,
+        "p99_us": 0.748
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -189,13 +189,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.162,
-        "mean_us": 0.11911000000000004,
-        "median_us": 0.116,
-        "min_us": 0.111,
+        "max_us": 0.47300000000000003,
+        "mean_us": 0.18583666666666668,
+        "median_us": 0.159,
+        "min_us": 0.14600000000000002,
         "n": 300,
-        "p95_us": 0.14,
-        "p99_us": 0.158
+        "p95_us": 0.277,
+        "p99_us": 0.392
       },
       "output": {
         "V_Rd1_kN": 94.27968,
@@ -243,13 +243,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.368,
-        "mean_us": 0.28296333333333334,
-        "median_us": 0.28099999999999997,
-        "min_us": 0.27399999999999997,
+        "max_us": 5.723999999999999,
+        "mean_us": 0.3912800000000003,
+        "median_us": 0.364,
+        "min_us": 0.355,
         "n": 300,
-        "p95_us": 0.303,
-        "p99_us": 0.318
+        "p95_us": 0.407,
+        "p99_us": 0.437
       },
       "output": {
         "C_Rd_c": 0.12,
@@ -296,13 +296,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.7120000000000001,
-        "mean_us": 0.2152866666666669,
-        "median_us": 0.21,
-        "min_us": 0.204,
+        "max_us": 0.623,
+        "mean_us": 0.3078733333333327,
+        "median_us": 0.306,
+        "min_us": 0.265,
         "n": 300,
-        "p95_us": 0.238,
-        "p99_us": 0.272
+        "p95_us": 0.33999999999999997,
+        "p99_us": 0.36
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -347,13 +347,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.47800000000000004,
-        "mean_us": 0.19798999999999997,
-        "median_us": 0.19399999999999998,
-        "min_us": 0.19,
+        "max_us": 1.0350000000000001,
+        "mean_us": 0.26654999999999984,
+        "median_us": 0.251,
+        "min_us": 0.24400000000000002,
         "n": 300,
-        "p95_us": 0.223,
-        "p99_us": 0.252
+        "p95_us": 0.41600000000000004,
+        "p99_us": 0.492
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -398,13 +398,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.45499999999999996,
-        "mean_us": 0.20762000000000025,
-        "median_us": 0.203,
-        "min_us": 0.193,
+        "max_us": 0.46699999999999997,
+        "mean_us": 0.2658233333333338,
+        "median_us": 0.26,
+        "min_us": 0.252,
         "n": 300,
-        "p95_us": 0.229,
-        "p99_us": 0.253
+        "p95_us": 0.293,
+        "p99_us": 0.312
       },
       "output": {
         "f_cd_MPa": 17.0,
@@ -443,13 +443,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 0.251,
-        "mean_us": 0.20637666666666704,
-        "median_us": 0.205,
-        "min_us": 0.195,
+        "max_us": 0.406,
+        "mean_us": 0.2645100000000005,
+        "median_us": 0.261,
+        "min_us": 0.25,
         "n": 300,
-        "p95_us": 0.22499999999999998,
-        "p99_us": 0.237
+        "p95_us": 0.29400000000000004,
+        "p99_us": 0.308
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -469,13 +469,13 @@
       "deterministic": true,
       "error": "InputError: d_mm muss endlich und > 0 sein (ist 0)",
       "latency": {
-        "max_us": 0.41800000000000004,
-        "mean_us": 0.11786333333333332,
-        "median_us": 0.113,
-        "min_us": 0.108,
+        "max_us": 0.653,
+        "mean_us": 0.17392999999999975,
+        "median_us": 0.154,
+        "min_us": 0.148,
         "n": 300,
-        "p95_us": 0.14,
-        "p99_us": 0.176
+        "p95_us": 0.313,
+        "p99_us": 0.334
       },
       "output": null,
       "passed": true,
@@ -488,13 +488,13 @@
       "deterministic": true,
       "error": "InvalidParams: unknown field `M_Ed`, expected one of `M_Ed_kNm`, `b_mm`, `d_mm`, `f_ck_MPa`, `f_yk_MPa`, `gamma_s`, `K_prime`",
       "latency": {
-        "max_us": 0.706,
-        "mean_us": 0.3410366666666668,
-        "median_us": 0.335,
-        "min_us": 0.315,
+        "max_us": 0.853,
+        "mean_us": 0.4480499999999991,
+        "median_us": 0.439,
+        "min_us": 0.424,
         "n": 300,
-        "p95_us": 0.372,
-        "p99_us": 0.429
+        "p95_us": 0.48100000000000004,
+        "p99_us": 0.617
       },
       "output": null,
       "passed": true,
@@ -507,12 +507,12 @@
       "deterministic": true,
       "error": "UnknownTool: ec2_flexure",
       "latency": {
-        "max_us": 0.061000000000000006,
-        "mean_us": 0.0464933333333334,
-        "median_us": 0.046,
-        "min_us": 0.045,
+        "max_us": 0.088,
+        "mean_us": 0.0573333333333335,
+        "median_us": 0.057,
+        "min_us": 0.056,
         "n": 300,
-        "p95_us": 0.048,
+        "p95_us": 0.058,
         "p99_us": 0.06
       },
       "output": null,
@@ -563,13 +563,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 26.416,
-        "mean_us": 7.236613333333333,
-        "median_us": 7.067,
-        "min_us": 6.6579999999999995,
+        "max_us": 36.238,
+        "mean_us": 10.048886666666665,
+        "median_us": 9.399,
+        "min_us": 9.008000000000001,
         "n": 300,
-        "p95_us": 7.497000000000001,
-        "p99_us": 11.821000000000002
+        "p95_us": 13.73,
+        "p99_us": 22.162
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -605,13 +605,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 30.205,
-        "mean_us": 7.683219999999997,
-        "median_us": 7.471,
-        "min_us": 6.574999999999999,
+        "max_us": 56.888,
+        "mean_us": 10.578333333333333,
+        "median_us": 9.952,
+        "min_us": 8.738,
         "n": 300,
-        "p95_us": 8.467,
-        "p99_us": 12.66
+        "p95_us": 12.558000000000002,
+        "p99_us": 34.808
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -659,13 +659,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 25.565,
-        "mean_us": 8.090686666666668,
-        "median_us": 7.811,
-        "min_us": 7.291,
+        "max_us": 39.162,
+        "mean_us": 11.250076666666669,
+        "median_us": 10.608,
+        "min_us": 10.033,
         "n": 300,
-        "p95_us": 8.761,
-        "p99_us": 14.399000000000001
+        "p95_us": 14.362,
+        "p99_us": 25.256
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -701,13 +701,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 24.124000000000002,
-        "mean_us": 5.693726666666668,
-        "median_us": 5.466,
-        "min_us": 5.165,
+        "max_us": 56.672000000000004,
+        "mean_us": 8.078969999999996,
+        "median_us": 7.476,
+        "min_us": 7.063,
         "n": 300,
-        "p95_us": 5.9719999999999995,
-        "p99_us": 9.642
+        "p95_us": 11.119,
+        "p99_us": 22.331
       },
       "output": {
         "V_Rd1_kN": 94.27968,
@@ -755,13 +755,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 25.683,
-        "mean_us": 7.436403333333339,
-        "median_us": 7.433,
-        "min_us": 6.431,
+        "max_us": 41.916000000000004,
+        "mean_us": 10.309700000000008,
+        "median_us": 10.002,
+        "min_us": 8.298,
         "n": 300,
-        "p95_us": 8.029,
-        "p99_us": 10.360000000000001
+        "p95_us": 13.957999999999998,
+        "p99_us": 25.259999999999998
       },
       "output": {
         "C_Rd_c": 0.12,
@@ -808,13 +808,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 24.998,
-        "mean_us": 6.8940366666666675,
-        "median_us": 6.662,
-        "min_us": 6.2940000000000005,
+        "max_us": 56.202,
+        "mean_us": 9.413669999999996,
+        "median_us": 8.774,
+        "min_us": 8.352,
         "n": 300,
-        "p95_us": 7.097,
-        "p99_us": 11.834000000000001
+        "p95_us": 11.443999999999999,
+        "p99_us": 25.044
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -859,13 +859,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 22.977,
-        "mean_us": 6.082913333333336,
-        "median_us": 5.845999999999999,
-        "min_us": 5.557,
+        "max_us": 35.565999999999995,
+        "mean_us": 8.304349999999996,
+        "median_us": 7.68,
+        "min_us": 7.411,
         "n": 300,
-        "p95_us": 6.205,
-        "p99_us": 10.841
+        "p95_us": 11.919,
+        "p99_us": 25.084
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -910,13 +910,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 26.424,
-        "mean_us": 6.378056666666667,
-        "median_us": 6.192,
-        "min_us": 5.907,
+        "max_us": 38.443,
+        "mean_us": 8.979450000000007,
+        "median_us": 8.262,
+        "min_us": 7.186,
         "n": 300,
-        "p95_us": 6.557,
-        "p99_us": 10.437
+        "p95_us": 12.643,
+        "p99_us": 28.537000000000003
       },
       "output": {
         "f_cd_MPa": 17.0,
@@ -955,13 +955,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 25.075,
-        "mean_us": 6.125049999999997,
-        "median_us": 5.889,
-        "min_us": 5.66,
+        "max_us": 51.517999999999994,
+        "mean_us": 8.294006666666665,
+        "median_us": 7.767,
+        "min_us": 7.379,
         "n": 300,
-        "p95_us": 6.151,
-        "p99_us": 9.334999999999999
+        "p95_us": 11.263,
+        "p99_us": 13.68
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -981,13 +981,13 @@
       "deterministic": true,
       "error": "InputError: d_mm muss endlich und > 0 sein (ist 0)",
       "latency": {
-        "max_us": 18.497,
-        "mean_us": 3.607096666666667,
-        "median_us": 3.507,
-        "min_us": 3.331,
+        "max_us": 25.136000000000003,
+        "mean_us": 5.043223333333334,
+        "median_us": 4.57,
+        "min_us": 4.368,
         "n": 300,
-        "p95_us": 3.7359999999999998,
-        "p99_us": 5.045999999999999
+        "p95_us": 7.434,
+        "p99_us": 14.58
       },
       "output": null,
       "passed": true,
@@ -1000,13 +1000,13 @@
       "deterministic": true,
       "error": "InvalidParams: unknown field `M_Ed`, expected one of `M_Ed_kNm`, `b_mm`, `d_mm`, `f_ck_MPa`, `f_yk_MPa`, `gamma_s`, `K_prime`",
       "latency": {
-        "max_us": 20.515,
-        "mean_us": 4.119816666666668,
-        "median_us": 3.9099999999999997,
-        "min_us": 3.698,
+        "max_us": 25.880999999999997,
+        "mean_us": 5.553050000000001,
+        "median_us": 5.167,
+        "min_us": 4.877,
         "n": 300,
-        "p95_us": 4.828,
-        "p99_us": 7.534
+        "p95_us": 8.183,
+        "p99_us": 11.466
       },
       "output": null,
       "passed": true,
@@ -1019,13 +1019,13 @@
       "deterministic": true,
       "error": "UnknownTool: ec2_flexure",
       "latency": {
-        "max_us": 19.51,
-        "mean_us": 2.760859999999999,
-        "median_us": 2.658,
-        "min_us": 2.554,
+        "max_us": 36.464999999999996,
+        "mean_us": 3.946176666666664,
+        "median_us": 3.706,
+        "min_us": 3.4699999999999998,
         "n": 300,
-        "p95_us": 2.868,
-        "p99_us": 4.168
+        "p95_us": 5.396,
+        "p99_us": 6.533
       },
       "output": null,
       "passed": true,
@@ -1075,13 +1075,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 77.111,
-        "mean_us": 44.43647,
-        "median_us": 43.010000000000005,
-        "min_us": 41.985,
+        "max_us": 351.284,
+        "mean_us": 59.48786,
+        "median_us": 53.383,
+        "min_us": 45.263999999999996,
         "n": 300,
-        "p95_us": 55.954,
-        "p99_us": 63.741
+        "p95_us": 88.11,
+        "p99_us": 145.62
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -1117,13 +1117,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 67.955,
-        "mean_us": 43.80022999999998,
-        "median_us": 42.437,
-        "min_us": 41.709,
+        "max_us": 93.76599999999999,
+        "mean_us": 50.973726666666636,
+        "median_us": 51.236999999999995,
+        "min_us": 41.307,
         "n": 300,
-        "p95_us": 56.881,
-        "p99_us": 65.465
+        "p95_us": 69.093,
+        "p99_us": 80.574
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -1171,13 +1171,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 80.87700000000001,
-        "mean_us": 43.67385,
-        "median_us": 42.594,
-        "min_us": 41.789,
+        "max_us": 113.818,
+        "mean_us": 50.20124666666666,
+        "median_us": 50.253,
+        "min_us": 41.476,
         "n": 300,
-        "p95_us": 48.497,
-        "p99_us": 63.42999999999999
+        "p95_us": 63.261,
+        "p99_us": 83.839
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -1213,13 +1213,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 75.012,
-        "mean_us": 38.83591666666664,
-        "median_us": 37.562,
-        "min_us": 36.923,
+        "max_us": 212.50699999999998,
+        "mean_us": 47.67834333333336,
+        "median_us": 45.593,
+        "min_us": 39.938,
         "n": 300,
-        "p95_us": 42.172999999999995,
-        "p99_us": 58.836
+        "p95_us": 60.387,
+        "p99_us": 83.49
       },
       "output": {
         "V_Rd1_kN": 94.27968,
@@ -1267,13 +1267,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 80.065,
-        "mean_us": 43.45282666666667,
-        "median_us": 42.041,
-        "min_us": 36.007999999999996,
+        "max_us": 212.37400000000002,
+        "mean_us": 55.70752333333336,
+        "median_us": 52.324000000000005,
+        "min_us": 45.123000000000005,
         "n": 300,
-        "p95_us": 54.475,
-        "p99_us": 62.834
+        "p95_us": 70.685,
+        "p99_us": 96.646
       },
       "output": {
         "C_Rd_c": 0.12,
@@ -1320,13 +1320,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 73.596,
-        "mean_us": 42.88406333333334,
-        "median_us": 41.440999999999995,
-        "min_us": 33.818,
+        "max_us": 141.219,
+        "mean_us": 58.65434333333333,
+        "median_us": 56.579,
+        "min_us": 50.141,
         "n": 300,
-        "p95_us": 55.047000000000004,
-        "p99_us": 62.373999999999995
+        "p95_us": 73.24900000000001,
+        "p99_us": 107.05300000000001
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -1371,13 +1371,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 118.20100000000001,
-        "mean_us": 42.22947333333334,
-        "median_us": 40.432,
-        "min_us": 38.751000000000005,
+        "max_us": 126.862,
+        "mean_us": 59.54798333333335,
+        "median_us": 57.679,
+        "min_us": 44.371,
         "n": 300,
-        "p95_us": 53.949999999999996,
-        "p99_us": 70.87299999999999
+        "p95_us": 74.711,
+        "p99_us": 101.549
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -1422,13 +1422,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 79.348,
-        "mean_us": 42.75250666666667,
-        "median_us": 41.501999999999995,
-        "min_us": 34.213,
+        "max_us": 112.40599999999999,
+        "mean_us": 54.92685333333335,
+        "median_us": 53.371,
+        "min_us": 47.385,
         "n": 300,
-        "p95_us": 57.014,
-        "p99_us": 63.532000000000004
+        "p95_us": 66.447,
+        "p99_us": 82.364
       },
       "output": {
         "f_cd_MPa": 17.0,
@@ -1467,13 +1467,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 140.268,
-        "mean_us": 41.89079999999999,
-        "median_us": 40.317,
-        "min_us": 38.469,
+        "max_us": 102.518,
+        "mean_us": 54.241273333333325,
+        "median_us": 53.24,
+        "min_us": 46.144999999999996,
         "n": 300,
-        "p95_us": 53.217,
-        "p99_us": 62.17400000000001
+        "p95_us": 67.321,
+        "p99_us": 79.988
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -1493,13 +1493,13 @@
       "deterministic": true,
       "error": "InputError: d_mm muss endlich und > 0 sein (ist 0)",
       "latency": {
-        "max_us": 76.87100000000001,
-        "mean_us": 32.06495666666667,
-        "median_us": 33.277,
-        "min_us": 24.933999999999997,
+        "max_us": 98.812,
+        "mean_us": 45.81334000000001,
+        "median_us": 44.011,
+        "min_us": 40.173,
         "n": 300,
-        "p95_us": 39.684000000000005,
-        "p99_us": 53.331
+        "p95_us": 58.134,
+        "p99_us": 76.186
       },
       "output": null,
       "passed": true,
@@ -1512,13 +1512,13 @@
       "deterministic": true,
       "error": "InvalidParams: unknown field `M_Ed`, expected one of `M_Ed_kNm`, `b_mm`, `d_mm`, `f_ck_MPa`, `f_yk_MPa`, `gamma_s`, `K_prime`",
       "latency": {
-        "max_us": 217.46,
-        "mean_us": 30.459616666666673,
-        "median_us": 28.569,
-        "min_us": 28.076999999999998,
+        "max_us": 2379.384,
+        "mean_us": 63.76171000000002,
+        "median_us": 45.242,
+        "min_us": 36.515,
         "n": 300,
-        "p95_us": 33.074000000000005,
-        "p99_us": 58.123
+        "p95_us": 123.46699999999998,
+        "p99_us": 263.97200000000004
       },
       "output": null,
       "passed": true,
@@ -1531,13 +1531,13 @@
       "deterministic": true,
       "error": "UnknownTool: ec2_flexure",
       "latency": {
-        "max_us": 218.445,
-        "mean_us": 28.114843333333333,
-        "median_us": 26.366,
-        "min_us": 18.266000000000002,
+        "max_us": 90.688,
+        "mean_us": 39.29140000000001,
+        "median_us": 36.813,
+        "min_us": 35.511,
         "n": 300,
-        "p95_us": 30.563,
-        "p99_us": 63.065999999999995
+        "p95_us": 53.686,
+        "p99_us": 65.563
       },
       "output": null,
       "passed": true,
@@ -1587,13 +1587,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 228.35299999999998,
-        "mean_us": 59.430193333333335,
-        "median_us": 57.194,
-        "min_us": 56.071,
+        "max_us": 199.062,
+        "mean_us": 85.04520000000002,
+        "median_us": 78.672,
+        "min_us": 66.292,
         "n": 300,
-        "p95_us": 72.18199999999999,
-        "p99_us": 82.545
+        "p95_us": 114.185,
+        "p99_us": 133.13299999999998
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -1607,7 +1607,7 @@
         "z_mm": 136.3634212888035
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_flexure_singly_reinforced"
     },
     {
@@ -1629,13 +1629,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 81.215,
-        "mean_us": 55.467563333333345,
-        "median_us": 54.211,
-        "min_us": 49.694,
+        "max_us": 453.85,
+        "mean_us": 76.03234666666663,
+        "median_us": 73.836,
+        "min_us": 61.861,
         "n": 300,
-        "p95_us": 66.912,
-        "p99_us": 70.424
+        "p95_us": 98.837,
+        "p99_us": 111.794
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -1649,7 +1649,7 @@
         "z_mm": null
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_flexure_singly_reinforced"
     },
     {
@@ -1683,13 +1683,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 80.937,
-        "mean_us": 59.2163466666667,
-        "median_us": 57.686,
-        "min_us": 56.506,
+        "max_us": 134.193,
+        "mean_us": 82.5729166666666,
+        "median_us": 77.32300000000001,
+        "min_us": 68.127,
         "n": 300,
-        "p95_us": 71.664,
-        "p99_us": 78.637
+        "p95_us": 108.399,
+        "p99_us": 123.909
       },
       "output": {
         "As_min_mm2": 216.88753535780864,
@@ -1703,7 +1703,7 @@
         "z_mm": 136.79999999999998
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_flexure_singly_reinforced"
     },
     {
@@ -1725,13 +1725,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 77.832,
-        "mean_us": 49.53583333333338,
-        "median_us": 48.193,
-        "min_us": 47.097,
+        "max_us": 159.645,
+        "mean_us": 65.85884333333333,
+        "median_us": 62.644999999999996,
+        "min_us": 56.714,
         "n": 300,
-        "p95_us": 61.638999999999996,
-        "p99_us": 64.601
+        "p95_us": 79.93,
+        "p99_us": 106.772
       },
       "output": {
         "V_Rd1_kN": 94.27968,
@@ -1739,7 +1739,7 @@
         "v_Rd1_MPa": 0.65472
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_shear_resistance_no_reinf"
     },
     {
@@ -1779,13 +1779,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 82.31700000000001,
-        "mean_us": 55.45809,
-        "median_us": 54.052,
-        "min_us": 53.067,
+        "max_us": 149.17700000000002,
+        "mean_us": 71.87290666666667,
+        "median_us": 70.041,
+        "min_us": 62.914,
         "n": 300,
-        "p95_us": 68.0,
-        "p99_us": 72.42399999999999
+        "p95_us": 86.098,
+        "p99_us": 113.988
       },
       "output": {
         "C_Rd_c": 0.12,
@@ -1798,7 +1798,7 @@
         "v_min_MPa": 0.5422176684690384
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_shear_vrdc_en"
     },
     {
@@ -1832,13 +1832,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 80.05,
-        "mean_us": 56.302330000000005,
-        "median_us": 54.839999999999996,
-        "min_us": 53.767,
+        "max_us": 313.36899999999997,
+        "mean_us": 72.4294066666667,
+        "median_us": 65.763,
+        "min_us": 61.05500000000001,
         "n": 300,
-        "p95_us": 68.662,
-        "p99_us": 75.588
+        "p95_us": 99.33,
+        "p99_us": 162.41699999999997
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -1849,7 +1849,7 @@
         "v_Rd_max_MPa": 5.28
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_punching_shear_column_face"
     },
     {
@@ -1883,13 +1883,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 95.616,
-        "mean_us": 54.381553333333294,
-        "median_us": 52.921,
-        "min_us": 51.745,
+        "max_us": 248.26600000000002,
+        "mean_us": 68.56721333333333,
+        "median_us": 63.70700000000001,
+        "min_us": 54.734,
         "n": 300,
-        "p95_us": 66.116,
-        "p99_us": 74.5
+        "p95_us": 89.743,
+        "p99_us": 135.98000000000002
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -1900,7 +1900,7 @@
         "v_Rd_max_MPa": 4.224
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_punching_shear_column_face"
     },
     {
@@ -1934,13 +1934,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 191.34,
-        "mean_us": 56.58519999999999,
-        "median_us": 54.181000000000004,
-        "min_us": 53.186,
+        "max_us": 1453.574,
+        "mean_us": 72.05654333333335,
+        "median_us": 61.711999999999996,
+        "min_us": 55.467000000000006,
         "n": 300,
-        "p95_us": 69.951,
-        "p99_us": 79.872
+        "p95_us": 99.108,
+        "p99_us": 171.92999999999998
       },
       "output": {
         "f_cd_MPa": 17.0,
@@ -1951,7 +1951,7 @@
         "v_Rd_max_MPa": 4.488
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_punching_shear_column_face"
     },
     {
@@ -1979,13 +1979,13 @@
       "deterministic": true,
       "error": null,
       "latency": {
-        "max_us": 170.726,
-        "mean_us": 53.229483333333334,
-        "median_us": 51.25,
-        "min_us": 50.303999999999995,
+        "max_us": 236.113,
+        "mean_us": 67.09579999999995,
+        "median_us": 62.897000000000006,
+        "min_us": 59.3,
         "n": 300,
-        "p95_us": 65.886,
-        "p99_us": 73.441
+        "p95_us": 84.479,
+        "p99_us": 166.15900000000002
       },
       "output": {
         "f_cd_MPa": 20.0,
@@ -1996,7 +1996,7 @@
         "v_Rd_max_MPa": 4.224
       },
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_punching_shear_column_face"
     },
     {
@@ -2005,17 +2005,17 @@
       "deterministic": true,
       "error": "InputError: d_mm muss endlich und > 0 sein (ist 0)",
       "latency": {
-        "max_us": 71.91,
-        "mean_us": 43.301890000000014,
-        "median_us": 41.919000000000004,
-        "min_us": 41.274,
+        "max_us": 4490.911999999999,
+        "mean_us": 105.46269333333333,
+        "median_us": 50.248,
+        "min_us": 43.618,
         "n": 300,
-        "p95_us": 54.935,
-        "p99_us": 59.715
+        "p95_us": 96.055,
+        "p99_us": 1596.49
       },
       "output": null,
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_flexure_singly_reinforced"
     },
     {
@@ -2024,17 +2024,17 @@
       "deterministic": true,
       "error": "InvalidParams: unknown field(s) ['M_Ed']",
       "latency": {
-        "max_us": 74.075,
-        "mean_us": 41.33923,
-        "median_us": 39.988,
-        "min_us": 39.295,
+        "max_us": 367.864,
+        "mean_us": 53.745186666666704,
+        "median_us": 47.353,
+        "min_us": 41.211000000000006,
         "n": 300,
-        "p95_us": 53.236000000000004,
-        "p99_us": 59.565000000000005
+        "p95_us": 70.35000000000001,
+        "p99_us": 250.86900000000003
       },
       "output": null,
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_flexure_singly_reinforced"
     },
     {
@@ -2043,17 +2043,17 @@
       "deterministic": true,
       "error": "UnknownTool: ec2_flexure",
       "latency": {
-        "max_us": 63.236000000000004,
-        "mean_us": 36.76903,
-        "median_us": 35.694,
-        "min_us": 35.152,
+        "max_us": 231.07,
+        "mean_us": 49.00785666666668,
+        "median_us": 43.775,
+        "min_us": 37.116,
         "n": 300,
-        "p95_us": 40.812000000000005,
-        "p99_us": 51.885000000000005
+        "p95_us": 81.886,
+        "p99_us": 123.23799999999999
       },
       "output": null,
       "passed": true,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py",
       "tool": "ec2_flexure"
     }
   ],
@@ -2067,12 +2067,12 @@
       "target": "L1 jsonrpc (Rust, ohne IPC)"
     },
     {
-      "cold_start_ms": 1.422438,
+      "cold_start_ms": 1.9248340000000002,
       "target": "stdio: /home/user/julianzotter/ec2-mcp-bench/target/release/ec2-mcp"
     },
     {
-      "cold_start_ms": 23.515028,
-      "target": "stdio: /usr/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py"
+      "cold_start_ms": 26.024036,
+      "target": "stdio: /usr/local/bin/python3 -I /home/user/julianzotter/ec2-mcp-bench/python/ec2_mcp_ref.py"
     }
   ]
 }

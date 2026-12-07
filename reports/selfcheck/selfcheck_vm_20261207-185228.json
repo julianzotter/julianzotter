@@ -1,0 +1,30 @@
+[
+  {
+    "sid": "S05",
+    "title": "Rust-Build (ec2-mcp, ec2-pipeline, ec2-bench)",
+    "status": "PASS",
+    "detail": "Binaries: ['ec2-bench', 'ec2-mcp', 'ec2-pipeline']; fehlend: []",
+    "vermerke": [
+      "NEXUS_EC2_MCP nicht gesetzt → verwende /home/user/julianzotter/ec2-mcp-bench/target/release/ec2-mcp (dauerhaft setzen)"
+    ],
+    "seconds": 0.0
+  },
+  {
+    "sid": "S14",
+    "title": "DeepSeek live (Bridge)",
+    "status": "PASS",
+    "detail": "Antwort: 'V_Rd1 = 94.28 kN/m (ec2__ec2_shear_resistance_no_reinf → V_Rd1_kN = 94.27968, b_w = 1000 mm = 1,0 m)'; Gate PASS; Schritte 2",
+    "vermerke": [],
+    "seconds": 2.1
+  },
+  {
+    "sid": "S15",
+    "title": "Gemini-API live (Bridge)",
+    "status": "FAIL",
+    "detail": "Ausnahme: BridgeError: LLM HTTP 404: [{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n]",
+    "vermerke": [
+      "Unerwartete Ausnahme: fg)\nnexus_mcp_bridge.BridgeError: LLM HTTP 404: [{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n]\n"
+    ],
+    "seconds": 0.1
+  }
+]

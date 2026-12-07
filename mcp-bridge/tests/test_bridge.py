@@ -38,6 +38,18 @@ class Unit(unittest.TestCase):
         g = b.number_gate("w = 9.51 mm, η = 0.95", ev)
         self.assertEqual((g["number_gate"], g["numbers_unverified"]), ("FAIL", ["0.95"]))
 
+    def test_number_gate_norms_and_units(self) -> None:
+        ev = ['{"w_inst_mm": 9.507}', "Spannweite 9,0 m"]
+        g = b.number_gate("Nach EN 1995-1-1 §6.2.3 und ÖNORM B 1992-1-1, Gl. 6.17: L = 9000 mm, w = 9.51 mm", ev)
+        self.assertEqual((g["number_gate"], g["numbers_unit_scaled"]), ("PASS", ["9000"]))
+        self.assertEqual(b.number_gate("w = 12.3 mm", ev)["numbers_unverified"], ["12.3"])
+        ev2 = ['{"deviation_w_inst_pct": -3.1181658, "checks": [1, 2]}']
+        self.assertEqual(b.number_gate("Abweichung \u22123,118 %, Quelle checks[16]", ev2)["number_gate"], "PASS")
+        txt = "Beton C25/30 bzw. C30/37, Holz GL24h oder C24, Stahl B500B / S355 – keine Messwerte"
+        self.assertEqual(b.number_gate(txt, [])["numbers_checked"], 0)
+        g = b.number_gate("Abweichung 3,118 %", ev2)
+        self.assertEqual((g["number_gate"], g["numbers_sign_differs"]), ("REVIEW", ["3.118"]))
+
     def test_flat_deepseek_code_format(self) -> None:
         os.environ["NEXUS_T_KEY"], os.environ["NEXUS_T_MODEL"] = "sk-test", "m-1"
         cfg = b.normalize_flat_format({"provider": "deepseek", "model": "env:NEXUS_T_MODEL", "apiKey": "env:NEXUS_T_KEY",

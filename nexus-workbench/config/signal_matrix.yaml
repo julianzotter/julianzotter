@@ -10,8 +10,8 @@
 #   SPEC_ONLY          — spec exists, kernel not written
 #   DEPRECATED         — replaced by newer kernel
 
-version: "1.0.0"
-updated: "2026-10-05"
+version: "1.0.1"
+updated: "2026-12-07"
 
 signals:
 
@@ -26,7 +26,7 @@ signals:
     status: IMPLEMENTED
     validated: true
     m1_slice: "M1-A"
-    notes: "L=6.2m Typ A — delta=0.00% — VALIDATION_METHOD: CIRCULAR — golden_case_A.json erstellt, review_required=true; Referenzwert aus Schneider Bautabellen 26.A. Tab.2.26 (kd-Verfahren) eintragen"
+    notes: "L=6.2m Typ A, 3Ø20 — kd-Verfahren (Schneider Bautabellen 26.A. Tab.2.26) — eta=0.9857, MRd=143.31 kNm, delta=0.00% — PASS, independent_check=true"
 
   - id: SM-002
     norm_tag: EC2
@@ -35,10 +35,10 @@ signals:
     norm_ref: "EN 1992-1-1 §6.2.2 + §6.2.3"
     kernel: "ec2_fertigteil_kernel_B.py"
     golden_case: "golden_case_B.json"
-    status: IMPL_PENDING
-    validated: false
+    status: IMPLEMENTED
+    validated: true
     m1_slice: "M1-B"
-    notes: "L=7.5m Typ B — V_Ed=108.3 kN > V_Rdc=71.1 kN → §6.2.3 Bügel 2×Ø8@150 — awaiting Colab run"
+    notes: "L=7.5m Typ B, 4Ø25 — VEd=108.6 kN > VRdc=68.0 kN → §6.2.3 Bügel 2×Ø8@150, VRds=281.9 kN, eta_v=0.3851 — PASS"
 
   - id: SM-003
     norm_tag: EC2

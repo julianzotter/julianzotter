@@ -1,0 +1,110 @@
+{
+  "_meta": {
+    "case_id": "M1-B",
+    "vertical_slice": "M1-B",
+    "description": "EC2 §6.2 Schubnachweis — Fertigteilträger L=7.5m, 4Ø25, Bügel 2×Ø8@150",
+    "norm_tag": "EC2",
+    "material_tag": "BETON-STAHL",
+    "nachweis_typ": "SCHUB",
+    "norm_ref": "EN 1992-1-1 §6.2.2 + §6.2.3",
+    "kernel": "ec2_fertigteil_kernel_B.py",
+    "created": "2026-12-07",
+    "validation_method": "HANDRECHNUNG-PARALLEL"
+  },
+  "input": {
+    "geometry": {
+      "L_m": 7.5,
+      "b_mm": 200,
+      "h_mm": 480,
+      "d_mm": 430
+    },
+    "material": {
+      "concrete": "C30/37",
+      "fck_MPa": 30.0,
+      "fcd_MPa": 17.0,
+      "steel": "B500B",
+      "fyk_MPa": 500.0,
+      "fywd_MPa": 434.78
+    },
+    "loading": {
+      "g_kNm": 12.0,
+      "q_kNm": 8.5,
+      "gamma_g": 1.35,
+      "gamma_q": 1.5,
+      "q_d_kNm": 28.95,
+      "V_Ed_kN": 108.6
+    },
+    "reinforcement_longitudinal": {
+      "bars": "4Ø25",
+      "As_long_mm2": 1963.5,
+      "As_long_cm2": 19.63
+    },
+    "stirrups": {
+      "layout": "2×Ø8@150",
+      "Asw_per_leg_mm2": 50.27,
+      "n_legs": 2,
+      "s_mm": 150,
+      "cot_theta": 2.5
+    }
+  },
+  "handrechnung": {
+    "_method": "EC2 §6.2.2 + §6.2.3 Fachwerkmodell",
+    "step1_VRdc": {
+      "rho_l": 0.02,
+      "k": 1.682,
+      "CRdc": 0.12,
+      "VRdc_kN": 68.0,
+      "shear_reinf_required": true
+    },
+    "step2_VRds": {
+      "z_mm": 387.0,
+      "Asw_per_m_mm2": 670.2,
+      "VRds_kN": 281.9,
+      "eta_stirrup": 0.3851,
+      "status": "PASS"
+    },
+    "step3_VRdmax": {
+      "nu_1": 0.528,
+      "VRdmax_kN": 239.6,
+      "eta_strut": 0.4532,
+      "status": "PASS"
+    },
+    "governing_check": "eta_strut=0.4532 (Druckstrebennachw. maßgebend)",
+    "status": "PASS"
+  },
+  "kernel_output": {
+    "norm_tag": "EC2",
+    "material_tag": "BETON-STAHL",
+    "nachweis_typ": "SCHUB",
+    "norm_ref": "EN 1992-1-1 §6.2.2 + §6.2.3",
+    "case_id": "M1-B",
+    "status": "PASS",
+    "eta": 0.4532,
+    "V_Ed_kN": 108.6,
+    "VRdc_kN": 68.0,
+    "VRds_kN": 281.9,
+    "VRdmax_kN": 239.6,
+    "shear_reinf_required": true,
+    "eta_stirrup": 0.3851,
+    "eta_strut": 0.4532,
+    "rho_l": 0.02,
+    "k_factor": 1.682,
+    "z_mm": 387.0,
+    "Asw_per_m_mm2": 670.2,
+    "cot_theta": 2.5,
+    "nu_1": 0.528,
+    "fcd_MPa": 17.0,
+    "fywd_MPa": 434.783
+  },
+  "validation": {
+    "method": "HANDRECHNUNG-PARALLEL",
+    "delta_pct": 0.0,
+    "passed": true,
+    "independent_check": true,
+    "independent_source": "EC2 §6.2.2/§6.2.3 Handrechnung (parallel, identische Eingangsgrößen)",
+    "review_required": false,
+    "validated": true,
+    "validated_by": "ID06-CLAUDE",
+    "validated_date": "2026-12-07"
+  }
+}

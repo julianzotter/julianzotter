@@ -26,7 +26,7 @@ signals:
     status: IMPLEMENTED
     validated: true
     m1_slice: "M1-A"
-    notes: "L=6.2m Typ A — delta=0.00% — WARNING: circular validation, verify with Schneider Bautabellen"
+    notes: "L=6.2m Typ A — delta=0.00% — VALIDATION_METHOD: CIRCULAR — golden_case_A.json erstellt, review_required=true; Referenzwert aus Schneider Bautabellen 26.A. Tab.2.26 (kd-Verfahren) eintragen"
 
   - id: SM-002
     norm_tag: EC2

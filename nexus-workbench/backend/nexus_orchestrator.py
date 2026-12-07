@@ -11,6 +11,7 @@ import json
 from signal_matrix import compute as sig_compute, detect_scope
 from moe_router import route as moe_route, sparsity
 from kernel_router import route_kernel, coverage_report as kernel_coverage
+from worm_ledger import log_feedback, verify_chain, read_last
 from research_engine import get_sources, scrape_seed_context
 from cot_workflow import run as cot_run
 
@@ -41,6 +42,27 @@ def kernels(status: str | None = None):
 @app.get("/api/route")
 def route_aec(norm_tag: str, nachweis_typ: str):
     return route_kernel(norm_tag, nachweis_typ)
+
+
+@app.get("/api/worm/verify")
+def worm_verify():
+    return verify_chain()
+
+
+@app.get("/api/worm/log")
+def worm_log(n: int = 20):
+    return {"entries": read_last(n)}
+
+
+@app.post("/api/worm/feedback")
+async def worm_feedback(payload: dict):
+    entry = log_feedback(
+        from_id=payload.get("from", "UNKNOWN"),
+        case_id=payload.get("case_id", "UNKNOWN"),
+        status=payload.get("status", "PENDING"),
+        payload=payload.get("payload", {}),
+    )
+    return entry
 
 
 @app.post("/api/analyze")

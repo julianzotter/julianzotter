@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run secret_scan.py
-        run: python nexus-workbench/scripts/secret_scan.py .
+        run: python nexus-workbench/scripts/secret_scan.py --root .
 
   validate-config:
     name: Validate Config Files
@@ -110,6 +110,35 @@ jobs:
           cov = coverage_report()
           assert cov['total'] > 0
           print(f'[✓] kernel_router: EC2/BIEGE={r[\"status\"]}, coverage={cov[\"coverage_pct\"]}%')
+          "
+      - name: Test worm_ledger.py
+        run: |
+          cd nexus-workbench/backend
+          python -c "
+          import sys, os, tempfile, json
+          sys.path.insert(0, '.')
+          # Redirect ledger to temp dir for CI isolation
+          import worm_ledger
+          tmp = tempfile.mkdtemp()
+          worm_ledger._LEDGER = __import__('pathlib').Path(tmp) / 'test_feedback.jsonl'
+          from worm_ledger import log_feedback, verify_chain, read_last
+          # Write 3 entries
+          e1 = log_feedback('ID06-CLAUDE', 'M1-A', 'PASS', {'eta': 0.9983})
+          e2 = log_feedback('ID04-COLAB', 'M1-A', 'PASS', {'delta_pct': 0.00})
+          e3 = log_feedback('ID06-CLAUDE', 'M1-B', 'PENDING', {'note': 'awaiting Colab run'})
+          # Verify genesis chain
+          assert e1['prev_hash'] == '0' * 64, 'genesis hash wrong'
+          assert e2['prev_hash'] == e1['entry_hash'], 'chain broken between e1→e2'
+          assert e3['prev_hash'] == e2['entry_hash'], 'chain broken between e2→e3'
+          # Full chain verification
+          result = verify_chain()
+          assert result['ok'], f'chain verify failed: {result}'
+          assert result['total'] == 3
+          # Read last
+          last = read_last(2)
+          assert len(last) == 2
+          assert last[-1]['case_id'] == 'M1-B'
+          print(f'[✓] worm_ledger: 3-entry Merkle chain verified, last={last[-1][\"case_id\"]}')
           "
 
   forbidden-patterns:

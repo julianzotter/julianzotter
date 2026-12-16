@@ -1,18 +1,17 @@
-# Routinen — Anlage über die claude.ai-Routinen-UI
+# Routinen W1–W4 — Betriebsmodell
 
-Aus einer Claude-Code-Session heraus können in dieser Organisation keine Connector-Rechte
-(Google_Drive, Claude_Code_Remote) an Routinen weitergegeben werden. Routinen mit
-Drive-Zugriff müssen daher in der claude.ai-Routinen-UI angelegt werden:
+## Stand 16.12.2026
+- Betrieb als **Routinen mit frischer Session je Lauf** (Connectoren Google_Drive + Claude_Code_Remote). Damit entfällt der Zustellverzug der Session-Bindung (13./14.12.: bis 24 h).
+- Jeder Lauf liest seinen Prompt-Block ab `---PROMPT---` aus der zugehörigen Datei auf `main` und holt die Vergleichsbasis (Vorindex, Vorlog, Vortags-DEVLOG) aus `_INDEX`.
+- Der Drive-Connector darf fremd angelegte Dateien nicht umbenennen oder verschieben (`canEdit: false`, `canMoveItemWithinDrive: false`). W2 bleibt Vorschlagsmodus und liefert ein PowerShell-Skript für die lokale Ausführung auf `G:\Meine Ablage`.
+- Sicherheitsregel (ID01, 16.12.): Entwicklungsumgebung, ein Nutzer, keine externen Endanwender. Sicherheitsfunde nur melden; keine Lösch- oder Key-Rotations-Empfehlungen. Zulässig: Hinweis auf lokales Verschieben ins Windows-Dateisystem.
 
-1. claude.ai → Code → Routinen → „Neue Routine“
-2. Name, Zeitplan (UTC) und Prompt aus der jeweiligen Datei übernehmen
-3. Connectoren aktivieren: siehe Tabelle
-4. Neue Session je Lauf: ja · Benachrichtigung: Push
-
-| Datei | Name | Cron (UTC) | Connectoren |
+| Routine | Inhalt | Cron (UTC) | Schreibt nach `_INDEX` |
 |---|---|---|---|
-| W1_drive_indexer.md | W1 DRIVE-INDEXER | `0 4 * * *` | Google_Drive |
-| W4_dev_log.md | W4 DEV-LOG | `0 20 * * *` | Google_Drive, Claude_Code_Remote, GitHub |
-| W2_inbox_sorter.md | W2 INBOX-SORTER | `30 4 * * *` | Google_Drive (erst nach Nomenklatur-Freigabe) |
+| NACHTLAUF | W1 Drive-Indexer, W2 Inbox-Sorter, W3 Chat-Export-Ingest | `47 3 * * *` | `JJ_MM_TT_INDEX_<Wurzel>.md`, `JJ_MM_TT_SORTER_LOG.md`, `JJ_MM_TT_KB_EXPORTS_INDEX.md` |
+| W4 DEV-LOG | Tagesprotokoll Drive, Routinen, Git | `47 19 * * *` | `JJ_MM_TT_DEVLOG.md` |
 
-Der Prompt-Block beginnt in jeder Datei nach der Zeile `---PROMPT---` und wird 1:1 eingefügt.
+Maßgeblich ist jeweils der Prompt-Block ab der Zeile `---PROMPT---` in der zugehörigen Datei.
+
+## Historie
+- 07.12.–16.12.2026: Routinen feuerten in die Session „Google Drive Workflow Optimierung“ (Connector-Übergabe an neue Routinen war damals gesperrt). Abgelöst am 16.12.; die alten Routinen sind deaktiviert, nicht gelöscht.

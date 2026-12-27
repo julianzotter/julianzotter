@@ -1,0 +1,51 @@
+# Deklarative EC2-Pipeline: Platte (Meterstreifen b = 1000 mm) – Biegung → Bewehrungswahl → Querkraft
+# Das LLM füllt ausschließlich `inputs` (bzw. wählt eine Pipeline); Formeln liegen im Rust-Kern.
+pipeline: ec2_slab_check
+version: "1.0"
+norm: "EN 1992-1-1:2004+AC:2010 (empf. Werte); NDP ÖNORM B 1992-1-1 projektspezifisch prüfen"
+
+inputs:
+  M_Ed_kNm: 35.4      # Bemessungsmoment je m
+  V_Ed_kN: 60.0       # Bemessungsquerkraft je m (Annahme Demo)
+  b_mm: 1000
+  d_mm: 144
+  f_ck_MPa: 30
+  f_yk_MPa: 500
+
+steps:
+  - id: flexure
+    tool: ec2_flexure_singly_reinforced           # §6.1, K-Verfahren
+    args: {M_Ed_kNm: $inputs.M_Ed_kNm, b_mm: $inputs.b_mm, d_mm: $inputs.d_mm,
+           f_ck_MPa: $inputs.f_ck_MPa, f_yk_MPa: $inputs.f_yk_MPa}
+
+  - id: rebar                                      # Script-Baustein: deterministische Stabwahl
+    note: "erste Kombination (Ø, s) mit As,prov >= max(As,req; As,min); s <= 250 mm (§9.3.1.1(3))"
+    rhai: |
+      let as_req = max(flexure.As_req_mm2, flexure.As_min_mm2);
+      let table = [[8, 200], [8, 150], [10, 200], [10, 150], [12, 200], [12, 150], [12, 100], [16, 150]];
+      let pick = ();
+      for row in table {
+        let a = PI() * row[0] * row[0] / 4.0 * 1000.0 / row[1];
+        if a >= as_req && row[1] <= 250 { pick = #{phi_mm: row[0], s_mm: row[1], As_prov_mm2: a}; break; }
+      }
+      if pick == () { throw "keine Stabkombination ausreichend"; }
+      pick
+
+  - id: rho_l
+    rhai: "rebar.As_prov_mm2 / (inputs.b_mm * inputs.d_mm)"
+
+  - id: shear
+    tool: ec2_shear_vrdc_en                        # §6.2.2(1)
+    args: {f_ck_MPa: $inputs.f_ck_MPa, d_mm: $inputs.d_mm, b_w_mm: $inputs.b_mm,
+           rho_l: $rho_l, V_Ed_kN: $inputs.V_Ed_kN}
+
+  - id: shear_reinforcement
+    when: 'shear.status == "FAIL"'                 # nur wenn V_Ed > V_Rd,c
+    rhai: '"Querkraftbewehrung erforderlich → §6.2.3 (Fachwerkmodell) nachweisen"'
+
+asserts:
+  - 'flexure.status == "PASS"'
+  - 'abs(flexure.equilibrium_residual_kNm) < 1e-9'       # ΣM = 0
+  - 'rebar.As_prov_mm2 >= flexure.As_req_mm2'
+  - 'rebar.As_prov_mm2 >= flexure.As_min_mm2'
+  - 'shear.utilization <= 1.0'

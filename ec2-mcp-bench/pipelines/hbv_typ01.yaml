@@ -1,0 +1,48 @@
+# HBV_TYP01 – 6-Stufen-Prozess, deterministischer Kern.
+# Stufen außerhalb dieser Datei (probabilistisch, LLM):
+#   1_parse    LLM → JSON nach schemas/hbv_typ01.schema.json (Structured Output / Tool-Use), Prompt: prompts/extract_bestellschein.md
+# Stufen in dieser Datei (deterministisch, reproduzierbar über result_hash):
+#   2_match    Schema = Rust-Typen (deny_unknown_fields) + Gate G0 (null → Rückfrage)
+#   3_decompose  ENTFÄLLT als LLM-Schritt: Zerlegung ist die Schrittfolge unten (fix, versioniert)
+#   4_gates    Rhai Hard Gates (scripts/hbv_geometry_gates.rhai)
+#   5_compute  Rust-Kern hbv_tcc_beam (γ-Verfahren + diskretes Kervenmodell), nur wenn Gates bestanden
+#   6_assemble Bericht deterministisch aus templates/bericht_hbv_typ01.md (keine LLM-Zahlen)
+# Aufruf: ec2-pipeline pipelines/hbv_typ01.yaml --inputs inputs/<bestellschein>.json --report-out reports/<id>.md
+pipeline: hbv_typ01
+version: "2.1"
+norm: "EN 1995-1-1 Anh. B; ONR CEN/TS 19103 (Kerven: Sekundärquelle, VERIFY); EN 1992-1-1; EN 1990 Gl. 6.10"
+report_template: ../templates/bericht_hbv_typ01.md
+inputs: {}            # wird per --inputs aus Stufe 1 gesetzt
+
+steps:
+  - id: gates
+    rhai_file: ../scripts/hbv_geometry_gates.rhai
+
+  - id: tcc
+    when: "gates.passed"
+    tool: hbv_tcc_beam
+    args: {system_id: $inputs.system_id, geometry: $inputs.geometry, kerven: $inputs.kerven,
+           material: $inputs.material, lasten: $inputs.lasten}
+
+  - id: tables                          # Script-Baustein: Nachweistabelle als Markdown (deterministisch)
+    when: "gates.passed"
+    rhai: |
+      fn r3(x) { (x * 1000.0).round() / 1000.0 }
+      let md = "| Nachweis | Ref. | E_d | R_d | η |\n|---|---|---:|---:|---:|\n";
+      for c in tcc.discrete.checks {
+        let flag = if c.eta > 1.0 { " ❌" } else { "" };
+        md += `| ${c.id} | ${c["ref"]} | ${r3(c.E_d)} | ${r3(c.R_d)} | ${r3(c.eta)}${flag} |` + "\n";
+      }
+      let forces = "";
+      for (f, i) in tcc.discrete.notch_forces_kN { if i > 0 { forces += " · "; } forces += r3(f).to_string(); }
+      #{ checks_md: md, forces_txt: forces,
+         abs_res_V: r3(abs(tcc.discrete.residual_V_kN) * 1.0e6), abs_res_H: r3(abs(tcc.discrete.residual_H_kN) * 1.0e6),
+         abs_res_M: r3(abs(tcc.discrete.residual_M_kNm) * 1.0e6) }
+
+asserts:
+  - 'gates.passed'
+  - 'tcc.status == "PASS"'
+  - 'abs(tcc.discrete.residual_V_kN) < 1e-6'     # ΣV = 0
+  - 'abs(tcc.discrete.residual_H_kN) < 1e-6'     # ΣH = 0 (Beton-Normalkraft = Σ Kervenkräfte)
+  - 'abs(tcc.discrete.residual_M_kNm) < 1e-6'    # ΣM = 0 in Feldmitte
+  - 'abs(tcc.deviation_w_inst_pct) < 10.0'       # Plausibilität: γ-Verfahren vs. diskret

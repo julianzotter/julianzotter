@@ -1,0 +1,15 @@
+{
+  "_comment": "Inhalt in %APPDATA%\\Claude\\claude_desktop_config.json übernehmen (Pfade anpassen, \\\\ escapen). Gleiche Server wie die DeepSeek-Bridge.",
+  "mcpServers": {
+    "drive": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\<USER>\\nexus-mcp\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js",
+        "G:\\Meine Ablage\\_INDEX"
+      ]
+    },
+    "ec2": {
+      "command": "C:\\Users\\<USER>\\nexus-mcp\\bin\\ec2-mcp.exe"
+    }
+  }
+}

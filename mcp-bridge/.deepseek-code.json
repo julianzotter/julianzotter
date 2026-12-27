@@ -1,0 +1,24 @@
+{
+  "provider": "deepseek",
+  "model": "env:DEEPSEEK_MODEL",
+  "apiKey": "env:DEEPSEEK_API_KEY",
+  "baseUrl": "https://api.deepseek.com",
+  "temperature": 0,
+  "maxSteps": 12,
+  "system_prompt_file": "prompts/system_nexus_deepseek.md",
+  "audit_log": "logs/mcp_bridge_audit.jsonl",
+  "mcpServers": {
+    "drive": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.0.1", "${env:NEXUS_DRIVE_ROOT}"],
+      "enabled": true,
+      "read_only": true
+    },
+    "ec2": {
+      "command": "${env:NEXUS_EC2_MCP}",
+      "args": [],
+      "enabled": true,
+      "read_only": true
+    }
+  }
+}

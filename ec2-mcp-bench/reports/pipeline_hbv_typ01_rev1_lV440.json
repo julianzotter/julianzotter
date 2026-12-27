@@ -1,0 +1,404 @@
+{
+  "pipeline": "hbv_typ01",
+  "version": "2.1",
+  "norm": "EN 1995-1-1 Anh. B; ONR CEN/TS 19103 (Kerven: Sekundärquelle, VERIFY); EN 1992-1-1; EN 1990 Gl. 6.10",
+  "steps": [
+    {
+      "id": "gates",
+      "kind": "rhai",
+      "skipped": false,
+      "output": {
+        "messages": [],
+        "passed": true,
+        "text": "alle Gates bestanden",
+        "warnings": []
+      },
+      "duration_us": 163.35899999999998
+    },
+    {
+      "id": "tcc",
+      "kind": "tool:hbv_tcc_beam",
+      "skipped": false,
+      "output": {
+        "K_ser_kN_mm": 240.0,
+        "design": {
+          "K_ser_kN_mm": null,
+          "alpha_cc": 1.0,
+          "gamma_G": 1.35,
+          "gamma_M": 1.25,
+          "gamma_Q": 1.5,
+          "gamma_c": 1.5,
+          "k_cr": 0.67,
+          "k_lv": 8.0,
+          "kdef": 0.6,
+          "kmod_medium": 0.8,
+          "kmod_perm": 0.6,
+          "ku_factor": 0.6666666666666666,
+          "le_max_mm": 50.0,
+          "nkl": 1,
+          "phi_inf": 2.5,
+          "psi_2": 0.3,
+          "w_fin_limit": 250.0,
+          "w_inst_limit": 300.0
+        },
+        "deviation_w_inst_pct": -3.1181658188909966,
+        "discrete": {
+          "EI_ef_t0_kNm2": null,
+          "F_notch_max_kN": 95.32770173644077,
+          "checks": [
+            {
+              "E_d": 0.35807595736187203,
+              "R_d": 1.0,
+              "eta": 0.35807595736187203,
+              "id": "t0/G Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 3.820744932461052,
+              "R_d": 20.0,
+              "eta": 0.1910372466230526,
+              "id": "t0/G Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 0.7168558768656716,
+              "R_d": 1.6800000000000002,
+              "eta": 0.4266999267057569,
+              "id": "t0/G Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 45.818705769244424,
+              "R_d": 64.512,
+              "eta": 0.7102353944885358,
+              "id": "t0/G Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 0.5438431539204549,
+              "R_d": 1.0,
+              "eta": 0.5438431539204549,
+              "id": "t0/G+Q Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 7.737226070521209,
+              "R_d": 20.0,
+              "eta": 0.38686130352606046,
+              "id": "t0/G+Q Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 1.451673973880597,
+              "R_d": 2.24,
+              "eta": 0.6480687383395521,
+              "id": "t0/G+Q Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 92.78548844842386,
+              "R_d": 86.01600000000002,
+              "eta": 1.0787003400346893,
+              "id": "t0/G+Q Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 0.37868298860850635,
+              "R_d": 1.0,
+              "eta": 0.37868298860850635,
+              "id": "tinf/G Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 3.159429778935853,
+              "R_d": 20.0,
+              "eta": 0.15797148894679264,
+              "id": "tinf/G Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 0.7168558768656716,
+              "R_d": 1.6800000000000002,
+              "eta": 0.4266999267057569,
+              "id": "tinf/G Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 47.0740844345306,
+              "R_d": 64.512,
+              "eta": 0.7296950092158141,
+              "id": "tinf/G Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 0.5751409627684168,
+              "R_d": 1.0,
+              "eta": 0.5751409627684168,
+              "id": "tinf/G+Q Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 6.3980252243313815,
+              "R_d": 20.0,
+              "eta": 0.3199012612165691,
+              "id": "tinf/G+Q Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 1.451673973880597,
+              "R_d": 2.24,
+              "eta": 0.6480687383395521,
+              "id": "tinf/G+Q Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 95.32770173644077,
+              "R_d": 86.01600000000002,
+              "eta": 1.1082554610356299,
+              "id": "tinf/G+Q Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 9.506722730110793,
+              "R_d": 25.933333333333334,
+              "eta": 0.36658313869321824,
+              "id": "SLS w_inst ≤ L/300",
+              "ref": "EC5 §7.2 (NA-Grenzwert prüfen)"
+            },
+            {
+              "E_d": 15.385123069453883,
+              "R_d": 31.12,
+              "eta": 0.4943805613577726,
+              "id": "SLS w_fin ≤ L/250",
+              "ref": "EC5 §7.2, §2.2.3"
+            }
+          ],
+          "eta_max": 1.1082554610356299,
+          "gamma_1_t0": null,
+          "method": "discrete (Zweischichtbalken, Kerven als Einzelfedern)",
+          "notch_forces_kN": [
+            95.32770173290967,
+            73.27979982658228,
+            48.83545101393597,
+            23.43109834942938,
+            23.431098350804536,
+            48.835451010103476,
+            73.27979982545125,
+            95.32770173644077
+          ],
+          "residual_H_kN": 1.5803379938006402e-11,
+          "residual_M_kNm": 2.2466540336608886e-8,
+          "residual_V_kN": 1.688897464191541e-8,
+          "w_fin_mm": 15.385123069453883,
+          "w_inst_mm": 9.506722730110793
+        },
+        "eta_max": 1.1082554610356299,
+        "gamma": {
+          "EI_ef_t0_kNm2": 43714.592528372195,
+          "F_notch_max_kN": 105.47763307504907,
+          "checks": [
+            {
+              "E_d": 0.3577734899596765,
+              "R_d": 1.0,
+              "eta": 0.3577734899596765,
+              "id": "t0/G Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 3.815000081732776,
+              "R_d": 20.0,
+              "eta": 0.1907500040866388,
+              "id": "t0/G Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 0.7168558768656716,
+              "R_d": 1.6800000000000002,
+              "eta": 0.4266999267057569,
+              "id": "t0/G Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 50.97222365914168,
+              "R_d": 64.512,
+              "eta": 0.7901200343988976,
+              "id": "t0/G Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 0.5433837686346565,
+              "R_d": 1.0,
+              "eta": 0.5433837686346565,
+              "id": "t0/G+Q Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 7.725592420638812,
+              "R_d": 20.0,
+              "eta": 0.3862796210319406,
+              "id": "t0/G+Q Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 1.451673973880597,
+              "R_d": 2.24,
+              "eta": 0.6480687383395521,
+              "id": "t0/G+Q Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 103.22165565598395,
+              "R_d": 86.01600000000002,
+              "eta": 1.2000285488279383,
+              "id": "t0/G+Q Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 0.37820137952664246,
+              "R_d": 1.0,
+              "eta": 0.37820137952664246,
+              "id": "tinf/G Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 3.154443592959968,
+              "R_d": 20.0,
+              "eta": 0.1577221796479984,
+              "id": "tinf/G Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 0.7168558768656716,
+              "R_d": 1.6800000000000002,
+              "eta": 0.4266999267057569,
+              "id": "tinf/G Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 52.08625525303322,
+              "R_d": 64.512,
+              "eta": 0.8073886292942898,
+              "id": "tinf/G Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 0.5744094984040748,
+              "R_d": 1.0,
+              "eta": 0.5744094984040748,
+              "id": "tinf/G+Q Holz Zug+Biegung",
+              "ref": "EC5 §6.2.3 Gl. 6.17"
+            },
+            {
+              "E_d": 6.387927913761757,
+              "R_d": 20.0,
+              "eta": 0.31939639568808786,
+              "id": "tinf/G+Q Beton Druck OK",
+              "ref": "EC2 §3.1.6"
+            },
+            {
+              "E_d": 1.451673973880597,
+              "R_d": 2.24,
+              "eta": 0.6480687383395521,
+              "id": "tinf/G+Q Holz Schub Auflager",
+              "ref": "EC5 §6.1.7 (V voll im Holz, konservativ)"
+            },
+            {
+              "E_d": 105.47763307504907,
+              "R_d": 86.01600000000002,
+              "eta": 1.2262559648791975,
+              "id": "tinf/G+Q Kerve Holz",
+              "ref": "VERIFY TS 19103 (vereinfacht)"
+            },
+            {
+              "E_d": 9.210287351443737,
+              "R_d": 25.933333333333334,
+              "eta": 0.35515246856466853,
+              "id": "SLS w_inst ≤ L/300",
+              "ref": "EC5 §7.2 (NA-Grenzwert prüfen)"
+            },
+            {
+              "E_d": 14.900464015076913,
+              "R_d": 31.12,
+              "eta": 0.4788066842891039,
+              "id": "SLS w_fin ≤ L/250",
+              "ref": "EC5 §7.2, §2.2.3"
+            }
+          ],
+          "eta_max": 1.2262559648791975,
+          "gamma_1_t0": 0.35702577991255774,
+          "method": "gamma (EN 1995-1-1 Anh. B, s = l_s)",
+          "notch_forces_kN": [],
+          "residual_H_kN": null,
+          "residual_M_kNm": null,
+          "residual_V_kN": null,
+          "w_fin_mm": 14.900464015076913,
+          "w_inst_mm": 9.210287351443737
+        },
+        "governing_method": "discrete",
+        "notch_model": "K_ser: TS 19103 lt. Sekundärquelle (1000/1500 kN/mm je m); K_u = ku_factor·K_ser; F_Rd = min(b_K·t_K·f_c,0,d ; b_K·min(l_V, k_lv·t_K)·f_v,d); Betonnachweis Kerve, Schwinden, Querschnittsschwächung durch Kerve NICHT enthalten – VERIFY gegen ONR CEN/TS 19103",
+        "notch_x_mm": [
+          560.0,
+          1410.0,
+          2260.0,
+          3110.0,
+          4670.0,
+          5520.0,
+          6370.0,
+          7220.0
+        ],
+        "q_d_kN_m": 12.0015,
+        "status": "FAIL",
+        "system_id": "HBV_TYP01_REV1"
+      },
+      "duration_us": 306.344
+    },
+    {
+      "id": "tables",
+      "kind": "rhai",
+      "skipped": false,
+      "output": {
+        "abs_res_H": 0.0,
+        "abs_res_M": 0.022,
+        "abs_res_V": 0.017,
+        "checks_md": "| Nachweis | Ref. | E_d | R_d | η |\n|---|---|---:|---:|---:|\n| t0/G Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.358 | 1.0 | 0.358 |\n| t0/G Beton Druck OK | EC2 §3.1.6 | 3.821 | 20.0 | 0.191 |\n| t0/G Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 0.717 | 1.68 | 0.427 |\n| t0/G Kerve Holz | VERIFY TS 19103 (vereinfacht) | 45.819 | 64.512 | 0.71 |\n| t0/G+Q Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.544 | 1.0 | 0.544 |\n| t0/G+Q Beton Druck OK | EC2 §3.1.6 | 7.737 | 20.0 | 0.387 |\n| t0/G+Q Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 1.452 | 2.24 | 0.648 |\n| t0/G+Q Kerve Holz | VERIFY TS 19103 (vereinfacht) | 92.785 | 86.016 | 1.079 ❌ |\n| tinf/G Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.379 | 1.0 | 0.379 |\n| tinf/G Beton Druck OK | EC2 §3.1.6 | 3.159 | 20.0 | 0.158 |\n| tinf/G Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 0.717 | 1.68 | 0.427 |\n| tinf/G Kerve Holz | VERIFY TS 19103 (vereinfacht) | 47.074 | 64.512 | 0.73 |\n| tinf/G+Q Holz Zug+Biegung | EC5 §6.2.3 Gl. 6.17 | 0.575 | 1.0 | 0.575 |\n| tinf/G+Q Beton Druck OK | EC2 §3.1.6 | 6.398 | 20.0 | 0.32 |\n| tinf/G+Q Holz Schub Auflager | EC5 §6.1.7 (V voll im Holz, konservativ) | 1.452 | 2.24 | 0.648 |\n| tinf/G+Q Kerve Holz | VERIFY TS 19103 (vereinfacht) | 95.328 | 86.016 | 1.108 ❌ |\n| SLS w_inst ≤ L/300 | EC5 §7.2 (NA-Grenzwert prüfen) | 9.507 | 25.933 | 0.367 |\n| SLS w_fin ≤ L/250 | EC5 §7.2, §2.2.3 | 15.385 | 31.12 | 0.494 |\n",
+        "forces_txt": "95.328 · 73.28 · 48.835 · 23.431 · 23.431 · 48.835 · 73.28 · 95.328"
+      },
+      "duration_us": 156.78400000000002
+    }
+  ],
+  "asserts": [
+    {
+      "expr": "gates.passed",
+      "passed": true,
+      "error": null
+    },
+    {
+      "expr": "tcc.status == \"PASS\"",
+      "passed": false,
+      "error": null
+    },
+    {
+      "expr": "abs(tcc.discrete.residual_V_kN) < 1e-6",
+      "passed": true,
+      "error": null
+    },
+    {
+      "expr": "abs(tcc.discrete.residual_H_kN) < 1e-6",
+      "passed": true,
+      "error": null
+    },
+    {
+      "expr": "abs(tcc.discrete.residual_M_kNm) < 1e-6",
+      "passed": true,
+      "error": null
+    },
+    {
+      "expr": "abs(tcc.deviation_w_inst_pct) < 10.0",
+      "passed": true,
+      "error": null
+    }
+  ],
+  "passed": false,
+  "result_hash": "f5c4b12764874bef",
+  "total_us": 811.9549999999999
+}

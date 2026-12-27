@@ -1,0 +1,16 @@
+{
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "${env:DEEPSEEK_BASE_URL:-https://api.deepseek.com}",
+    "model": "${env:DEEPSEEK_MODEL}",
+    "api_key": "${env:DEEPSEEK_API_KEY}",
+    "temperature": 0,
+    "max_steps": 12
+  },
+  "system_prompt_file": "../prompts/system_nexus_deepseek.md",
+  "audit_log": "../logs/mcp_bridge_audit.jsonl",
+  "mcpServers": {
+    "drive": {"command": "node", "args": ["${env:NEXUS_FS_JS}", "${env:NEXUS_DRIVE_ROOT}"], "read_only": true},
+    "ec2": {"command": "${env:NEXUS_EC2_MCP}", "args": [], "read_only": true}
+  }
+}

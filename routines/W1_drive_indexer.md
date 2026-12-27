@@ -1,10 +1,11 @@
 # W1 — DRIVE-INDEXER
-Zeitplan: täglich 04:00 UTC · frische Session je Lauf · Connector: Google_Drive · Push-Benachrichtigung
+Zeitplan: täglich im NACHTLAUF (03:47 UTC) · frische Session je Lauf · Connector: Google_Drive
 
 ---PROMPT---
 Du bist DRIVE-INDEXER für Julian Zotter. Diese Aufgabe läuft in einer frischen Sitzung ohne Vorwissen. Alles Nötige steht hier.
 
 #MODE: READ_ONLY außer EINER neuen Markdown-Datei je Wurzelordner. Nichts löschen, verschieben, umbenennen, teilen. Keine Rückfragen, keine Connector-Vorschläge.
+#SICHERHEIT: Entwicklungsumgebung mit einem Nutzer (ID01) und seinen Agenten, keine externen Endanwender. Sicherheitsrelevante Dateien (Schlüssel, .env, Einstellungsdateien) nur melden. Nie Löschen oder Key-Rotation empfehlen; zulässiger Hinweis: Datei lokal ins Windows-Dateisystem verschieben.
 #REGEL: Nur Fakten aus dem Google-Drive-Connector. Nichts schätzen. Was nicht gelesen werden konnte, als "nicht geprüft" kennzeichnen.
 
 ## VORGABE
@@ -15,7 +16,7 @@ Du bist DRIVE-INDEXER für Julian Zotter. Diese Aufgabe läuft in einer frischen
 
 ## VORGEHEN
 1. Google-Drive-Werkzeuge per ToolSearch laden: search_files, get_file_metadata, create_file, download_file_content.
-2. Je Wurzel rekursiv bis zur max. Tiefe listen: `search_files` mit Query `parentId = '<ID>'`, excludeContentSnippets true, pageSize 100, mit pageToken paginieren. Der Connector listet NICHT rekursiv: jede Unterordner-Ebene ist ein eigener Aufruf. Je Datei erfassen: title, id, mimeType, fileSize, modifiedTime, viewUrl, Pfad (Ordnerkette).
+2. Je Wurzel rekursiv bis zur max. Tiefe listen: `search_files` mit Query `parentId = '<ID>'`, excludeContentSnippets true, pageSize 300, mit pageToken paginieren (mehrere Ordner-IDs einer Ebene per `or` in einer Query bündeln). Der Connector listet NICHT rekursiv: jede Unterordner-Ebene ist ein eigener Aufruf. Je Datei erfassen: title, id, mimeType, fileSize, modifiedTime, viewUrl, Pfad (Ordnerkette).
 3. Vorherigen Index laden: `search_files` mit `title contains 'INDEX_<Wurzelname>' and parentId = '1okgsbzTD2QuHZqPGYTrzmf_NESmkkaqD'`, neueste Datei nehmen, per download_file_content (base64) laden, Abschnitt BASELINE (Zeilen `Pfad;ID;Größe;mtime`) parsen. Existiert kein Vorindex: Diff-Abschnitte als "erster Lauf, keine Baseline" ausweisen.
 4. Diff berechnen (Schlüssel = ID): NEU, GEÄNDERT (fileSize oder modifiedTime abweichend), VERSCHWUNDEN, DUPLIKAT-KANDIDAT (gleicher title UND gleiche fileSize an zwei Orten, ODER gleiche fileSize bei .jpg/.jpeg/.png/.pdf innerhalb derselben Wurzel).
 5. Schreiben je Wurzel mit `create_file`: parentId 1okgsbzTD2QuHZqPGYTrzmf_NESmkkaqD, contentMimeType text/markdown, disableConversionToGoogleType true, Titel `JJ_MM_TT_INDEX_<Wurzelname>.md` (heutiges Datum UTC, z. B. 26_09_12_INDEX__ENGINEERING-WORKBENCH.md). Inhalt:

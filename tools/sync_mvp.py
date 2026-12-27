@@ -62,7 +62,8 @@ def load_env() -> Env:
     need = ("NEXUS_SSOT_ROOT", "NEXUS_WORK_DIR", "NEXUS_SYNC_JOBS")
     missing = [k for k in need if not os.environ.get(k)]
     if missing:
-        sys.exit(f"[config] fehlende Env-Variablen: {', '.join(missing)}")
+        print(f"[config] fehlende Env-Variablen: {', '.join(missing)}", file=sys.stderr)
+        raise SystemExit(2)
     return Env(
         hub=Path(os.environ["NEXUS_SSOT_ROOT"]),
         work=Path(os.environ["NEXUS_WORK_DIR"]),
@@ -118,6 +119,8 @@ def build_cmd(env: Env, job: Job, stamp: str, dry: bool = False,
            "--conflict-resolve", "newer", "--conflict-loser", "num",
            "--resilient", "--recover", "--max-lock", "2h", "--max-delete", str(md),
            "--backup-dir1", lbk, "--backup-dir2", rbk, *flags]
+    if dry and resync:
+        cmd.remove("--check-access")    # RCLONE_TEST existiert beim init-Dry-Run noch nicht
     return cmd + (["--resync"] if resync else [])
 
 
@@ -145,8 +148,8 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def source_nonempty(env: Env, path: str) -> bool:
-    """Guard gegen ungemounteten/leeren Hub: leere Quelle -> kein sync."""
-    r = run([env.rclone, "lsf", path, "--max-depth", "1"])
+    """Guard gegen ungemounteten/leeren Hub: leere Quelle (RCLONE_TEST zaehlt nicht) -> kein sync."""
+    r = run([env.rclone, "lsf", path, "--max-depth", "1", "--exclude", CHECK_FILE])
     return r.returncode == 0 and bool(r.stdout.strip())
 
 
@@ -182,11 +185,12 @@ def cmd_init(env: Env, jobs: list[Job], dry: bool) -> int:
     """RCLONE_TEST auf beiden Seiten + bisync --resync fuer bisync-Jobs."""
     stamp, ok = stamp_now(), True
     (env.work / "logs").mkdir(parents=True, exist_ok=True)
+    sim = ["--dry-run"] if dry else []
     for j in (x for x in jobs if x.mode == "bisync" and x.enabled):
         loc, rem = str(env.hub / j.local / CHECK_FILE), f"{j.remote.rstrip('/')}/{CHECK_FILE}"
         # lokal anlegen, dann kopieren: gleiche modtime auf beiden Seiten (sonst Resync-Fehler)
-        if run([env.rclone, "touch", loc]).returncode or \
-                run([env.rclone, "copyto", loc, rem]).returncode:
+        if run([env.rclone, "touch", loc, *sim]).returncode or \
+                (not dry and run([env.rclone, "copyto", loc, rem]).returncode):
             print(f"[{j.name}] RCLONE_TEST konnte nicht angelegt werden", file=sys.stderr)
             ok = False
             continue
@@ -196,6 +200,13 @@ def cmd_init(env: Env, jobs: list[Job], dry: bool) -> int:
 
 def cmd_run(env: Env, jobs: list[Job], dry: bool) -> int:
     """Alle aktivierten Jobs; ein Fehler stoppt die anderen nicht."""
+    if not jobs:
+        print("[config] kein passender Job", file=sys.stderr)
+        return 2
+    if shutil.which(env.rclone) is None:
+        print(f"[config] rclone nicht gefunden: {env.rclone}", file=sys.stderr)
+        ping(env, "/fail")
+        return 2
     lock = acquire_lock(env.work)
     if lock is None:
         print("[lock] anderer Lauf aktiv", file=sys.stderr)
@@ -232,7 +243,7 @@ def cmd_preflight(env: Env, jobs: list[Job]) -> int:
     else:
         v = run([env.rclone, "version"]).stdout.splitlines()[:1]
         print("rclone:", v[0] if v else "?")
-        for j in jobs:
+        for j in (x for x in jobs if x.enabled):
             r = run([env.rclone, "lsd", remote_root(j.remote)])
             print(f"[{j.name}] remote {remote_root(j.remote)} exit={r.returncode}")
             if r.returncode:
@@ -260,6 +271,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.job:
         jobs = [j for j in jobs if j.name == args.job]
+        if not jobs:
+            print(f"[config] Job unbekannt: {args.job}", file=sys.stderr)
+            return 2
+    if args.dry_run:
+        env.heartbeat = None            # Dry-Run ist kein Lebenszeichen
     if args.action == "preflight":
         return cmd_preflight(env, jobs)
     if args.action == "init":

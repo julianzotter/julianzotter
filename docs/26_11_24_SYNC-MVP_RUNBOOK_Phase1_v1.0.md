@@ -22,9 +22,9 @@ Basis: Peer-Review 2026-11-23 (Urteil MODIFY). Phase 2 (Kalender/Mail) ist bewus
 2. Hub anlegen (`D:\SSOT\WORK`), vorhandene Daten aus Drive einmalig dorthin kopieren (`rclone copy gdrive:<pfad> D:\SSOT\WORK`).
 3. Env + Jobs kopieren/anpassen; `. .\sync.env.ps1`.
 4. `python tools\sync_mvp.py preflight` -> muss `PREFLIGHT OK` melden.
-5. `python tools\sync_mvp.py init --dry-run`, dann `init` (legt `RCLONE_TEST` an, `bisync --resync`).
+5. `python tools\sync_mvp.py init --dry-run` (schreibt nichts), dann `init` (legt `RCLONE_TEST` an, `bisync --resync`).
 6. `python tools\sync_mvp.py run --dry-run`, danach `run`.
-7. `register_task.ps1` ausfuehren; Energiesparmodus/Auto-Neustart pruefen.
+7. `register_task.ps1` ausfuehren (Task laeuft nur bei angemeldetem Nutzer, siehe Kommentar im Skript); Energiesparmodus/Auto-Neustart pruefen.
 
 ## Verhalten / Grenzen
 - Konflikte: `--conflict-resolve newer --conflict-loser num` (Verlierer bleibt als `.conflictN` erhalten).
@@ -43,5 +43,5 @@ Basis: Peer-Review 2026-11-23 (Urteil MODIFY). Phase 2 (Kalender/Mail) ist bewus
 - [ ] `rclone.conf` gesichert/zugriffsbeschraenkt; Ablaufdaten von Secrets notiert
 - [ ] World4You-Protokolle (WebDAV/SFTP/…) verifiziert, bevor ein Job angelegt wird
 
-## Phase 2 (nicht implementiert)
-Kalender: ein Master (M365 Business), kein bidirektionaler ICS-Sync; optional einseitige Busy-Block-Spiegelung via Graph-Delta + Mapping-Tabelle. Mail: kein Sync. Start erst nach stabiler Phase 1.
+## Phase 2
+Kalender-Spiegel: siehe `docs/26_12_07_SYNC-MVP_RUNBOOK_Phase2_Kalender_v1.0.md`. Grundsatz aus dem Review: Kalender: ein Master (M365 Business), kein bidirektionaler ICS-Sync; optional einseitige Busy-Block-Spiegelung via Graph-Delta + Mapping-Tabelle. Mail: kein Sync. Start erst nach stabiler Phase 1.

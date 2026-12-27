@@ -41,7 +41,10 @@ GCAL = "https://www.googleapis.com/calendar/v3/calendars"
 MARK = ("nexus", "cal_mirror_v1")
 WINDOW_PAST_D, WINDOW_FUTURE_D, REBASE_D = 7, 90, 7
 SKIP_SHOWAS = {"free", "workingElsewhere"}
-SELECT = "id,iCalUId,isCancelled,showAs,start,end,isAllDay,responseStatus,type"
+GCAL_SECONDARY = "@group.calendar.google.com"   # Suffix eigener (nicht primaerer) Kalender
+RETRY_STATUS = {429, 500, 502, 503, 504}
+# calendarView/delta liefert diese Felder bei Serienterminen u. U. nur am seriesMaster
+INHERIT = ("showAs", "isAllDay", "isCancelled", "responseStatus")
 
 
 class HttpError(Exception):
@@ -58,9 +61,17 @@ class DeltaExpired(Exception):
     pass
 
 
+def retry_delay(retry_after: str | None, attempt: int) -> float:
+    """Wartezeit in s: Retry-After (Sekunden), sonst exponentiell; max. 120 s."""
+    try:
+        return min(max(float(retry_after or ""), 0.0), 120.0)
+    except ValueError:                              # fehlt oder HTTP-Datum
+        return min(2.0 ** attempt, 120.0)
+
+
 def http_json(method: str, url: str, token: str, body: Any = None,
               headers: dict[str, str] | None = None, retries: int = 5) -> Any:
-    """JSON-HTTP mit Retry fuer 429/503 (Retry-After beachten). Gibt None bei 204 zurueck."""
+    """JSON-HTTP mit Retry fuer 429/5xx und Google-403-Ratenlimit. Gibt None bei 204 zurueck."""
     data = json.dumps(body).encode() if body is not None else None
     hdr = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", **(headers or {})}
     for attempt in range(retries):
@@ -70,10 +81,12 @@ def http_json(method: str, url: str, token: str, body: Any = None,
                 raw = r.read()
                 return json.loads(raw) if raw else None
         except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and attempt < retries - 1:
-                time.sleep(min(float(e.headers.get("Retry-After", 2 ** attempt)), 120))
+            text = e.read().decode("utf-8", "replace")
+            limited = e.code in RETRY_STATUS or (e.code == 403 and "ateLimitExceeded" in text)
+            if limited and attempt < retries - 1:
+                time.sleep(retry_delay(e.headers.get("Retry-After"), attempt))
                 continue
-            raise HttpError(e.code, e.read().decode("utf-8", "replace")) from e
+            raise HttpError(e.code, text) from e
     raise HttpError(0, "retries exhausted")
 
 
@@ -85,8 +98,17 @@ def parse_graph_dt(obj: dict[str, str]) -> dt.datetime:
     return dt.datetime.fromisoformat(raw).replace(tzinfo=dt.timezone.utc)
 
 
+def allday_date(obj: dict[str, str], tz: ZoneInfo) -> str:
+    """Ganztags-Grenze als Datum. Graph liefert meist 'schwebende' Mitternacht (nur als UTC
+    etikettiert) -> Datum direkt uebernehmen; sonst echte UTC-Zeit in Lokalzeit umrechnen."""
+    t = parse_graph_dt(obj)
+    return (t if t.time() == dt.time(0) else t.astimezone(tz)).date().isoformat()
+
+
 def to_block(ev: dict[str, Any], tz: ZoneInfo) -> dict[str, Any] | None:
     """Graph-Event -> Google-Body (Busy-Block) oder None, wenn nicht zu spiegeln."""
+    if ev.get("type") == "seriesMaster":            # nur Vorlage; Termine kommen als occurrence
+        return None
     if ev.get("isCancelled") or ev.get("showAs") in SKIP_SHOWAS:
         return None
     if (ev.get("responseStatus") or {}).get("response") == "declined":
@@ -96,8 +118,8 @@ def to_block(ev: dict[str, Any], tz: ZoneInfo) -> dict[str, Any] | None:
                             "visibility": "private", "reminders": {"useDefault": False},
                             "extendedProperties": {"private": {MARK[0]: MARK[1], "nexusSrc": ev["id"]}}}
     if ev.get("isAllDay"):
-        body["start"] = {"date": s.astimezone(tz).date().isoformat()}
-        body["end"] = {"date": e.astimezone(tz).date().isoformat()}
+        body["start"] = {"date": allday_date(ev["start"], tz)}
+        body["end"] = {"date": allday_date(ev["end"], tz)}
     else:
         body["start"] = {"dateTime": s.isoformat().replace("+00:00", "Z")}
         body["end"] = {"dateTime": e.isoformat().replace("+00:00", "Z")}
@@ -161,9 +183,9 @@ class GraphSource:
         self.token = token
 
     def initial_url(self, start: dt.datetime, end: dt.datetime) -> str:
+        # $select wird von calendarView/delta laut Graph-Doku nicht unterstuetzt
         q = urllib.parse.urlencode({"startDateTime": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                    "endDateTime": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                    "$select": SELECT})
+                                    "endDateTime": end.strftime("%Y-%m-%dT%H:%M:%SZ")})
         return f"{GRAPH}/me/calendarView/delta?{q}"
 
     def fetch(self, delta_link: str | None, start: dt.datetime,
@@ -183,7 +205,31 @@ class GraphSource:
             if "@odata.nextLink" in page:
                 url = page["@odata.nextLink"]
             else:
-                return events, page["@odata.deltaLink"]
+                return self.inherit_series(events), page["@odata.deltaLink"]
+
+    def get_master(self, master_id: str) -> dict[str, Any]:
+        """seriesMaster einzeln laden; {} wenn geloescht."""
+        url = f"{GRAPH}/me/events/{urllib.parse.quote(master_id, safe='')}?$select=id,{','.join(INHERIT)}"
+        try:
+            return http_json("GET", url, self.token())
+        except HttpError as e:
+            if e.status == 404:
+                return {}
+            raise
+
+    def inherit_series(self, events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Fehlende Felder der Serientermine vom seriesMaster uebernehmen (eigene Werte gewinnen)."""
+        masters = {e["id"]: e for e in events if e.get("type") == "seriesMaster" and "@removed" not in e}
+        out = []
+        for ev in events:
+            mid = ev.get("seriesMasterId")
+            if mid and "@removed" not in ev and any(ev.get(k) is None for k in INHERIT):
+                if mid not in masters:
+                    masters[mid] = self.get_master(mid)
+                own = {k: v for k, v in ev.items() if v is not None}
+                ev = {**{k: masters[mid].get(k) for k in INHERIT}, **own}
+            out.append(ev)
+        return out
 
 
 class GoogleTarget:
@@ -233,8 +279,9 @@ class Stats:
 
 
 def apply_event(ev: dict[str, Any], tgt: Any, store: Store, tz: ZoneInfo,
-                dry: bool, st: Stats) -> None:
-    """Ein Graph-Event auf das Ziel anwenden (Upsert oder Loeschen)."""
+                dry: bool, st: Stats, present: dict[str, str] | None = None) -> bool:
+    """Ein Graph-Event anwenden. present = Ziel-Bestand (nur Voll-Resync): fehlende Bloecke werden
+    trotz gleichem Fingerprint neu geschrieben. True, wenn das Event am Ziel stehen soll."""
     src = ev["id"]
     body = None if "@removed" in ev else to_block(ev, tz)
     if body is None:
@@ -243,21 +290,25 @@ def apply_event(ev: dict[str, Any], tgt: Any, store: Store, tz: ZoneInfo,
             if not dry:
                 tgt.delete(target_id(src))
                 store.del_fp(src)
-        return
+            if present is not None:
+                present.pop(src, None)              # schon behandelt, keine Waise
+        return False
     fp = fingerprint(body)
-    if store.get_fp(src) == fp:
+    if store.get_fp(src) == fp and (present is None or src in present):
         st.skipped += 1
-        return
+        return True
     st.upserted += 1
     if not dry:
         tgt.upsert(target_id(src), body)
         store.set_fp(src, fp)
+    return True
 
 
-def remove_orphans(tgt: Any, seen_src: set[str], store: Store, dry: bool, st: Stats) -> None:
-    """Nach Voll-Resync: Ziel-Events ohne Quelle loeschen."""
-    for gid, src in list(tgt.list_marked()):
-        if src not in seen_src:
+def remove_orphans(tgt: Any, present: dict[str, str], active: set[str], store: Store,
+                   dry: bool, st: Stats) -> None:
+    """Nach Voll-Resync: Ziel-Events loeschen, die keine (spiegelbare) Quelle mehr haben."""
+    for src, gid in present.items():
+        if src not in active:
             st.orphans += 1
             if not dry:
                 tgt.delete(gid)
@@ -277,10 +328,10 @@ def run_sync(src: Any, tgt: Any, store: Store, tz: ZoneInfo, now: dt.datetime,
         events, new_link = src.fetch(link, start, end)
     except DeltaExpired:
         link, (events, new_link) = None, src.fetch(None, start, end)
-    for ev in events:
-        apply_event(ev, tgt, store, tz, dry, st)
-    if link is None:
-        remove_orphans(tgt, {e["id"] for e in events if "@removed" not in e}, store, dry, st)
+    present = {s: gid for gid, s in tgt.list_marked()} if link is None else None
+    active = {ev["id"] for ev in events if apply_event(ev, tgt, store, tz, dry, st, present)}
+    if present is not None:
+        remove_orphans(tgt, present, active, store, dry, st)
     if not dry:
         store.set_meta("delta_link", new_link)
         if link is None:
@@ -313,6 +364,8 @@ def graph_token_provider(client_id: str, tenant: str, cache_path: Path) -> Calla
 
 def google_token_provider(token_file: Path) -> Callable[[], str]:
     """Refresh-Token-Flow (stdlib) aus authorized-user-JSON (client_id/secret/refresh_token)."""
+    if not token_file.exists():
+        raise AuthError(f"Google-Token fehlt ({token_file}): 'login-google' ausfuehren")
     info = json.loads(token_file.read_text(encoding="utf-8"))
     state = {"tok": "", "exp": 0.0}
 
@@ -327,6 +380,8 @@ def google_token_provider(token_file: Path) -> Callable[[], str]:
                                                                data=data), timeout=30) as r:
                 tok = json.loads(r.read())
         except urllib.error.HTTPError as e:
+            if e.code not in (400, 401):            # Serverfehler ist kein Token-Problem
+                raise HttpError(e.code, "Google-Token-Endpunkt") from e
             raise AuthError(f"Google-Refresh fehlgeschlagen ({e.code}); 'login-google' erneut") from e
         state["tok"], state["exp"] = tok["access_token"], time.time() + int(tok.get("expires_in", 3600))
         return state["tok"]
@@ -339,6 +394,9 @@ def cmd_login_graph(cid: str, tenant: str, cache_path: Path) -> int:
     app = msal.PublicClientApplication(cid, authority=f"https://login.microsoftonline.com/{tenant}",
                                        token_cache=cache)
     flow = app.initiate_device_flow(["Calendars.Read"])
+    if "user_code" not in flow:
+        print(flow.get("error_description", flow), file=sys.stderr)
+        return 4
     print(flow["message"])
     res = app.acquire_token_by_device_flow(flow)
     if "access_token" not in res:
@@ -362,8 +420,18 @@ def cmd_login_google(client_secret_json: str, token_file: Path) -> int:
 def need(name: str) -> str:
     v = os.environ.get(name)
     if not v:
-        sys.exit(f"[config] fehlende Env-Variable: {name}")
+        print(f"[config] fehlende Env-Variable: {name}", file=sys.stderr)
+        raise SystemExit(2)
     return v
+
+
+def need_calendar_id() -> str:
+    """Ziel-Kalender; bricht ab, wenn es nicht nachweislich ein eigener Zweitkalender ist."""
+    cid = need("GOOGLE_CALENDAR_ID")
+    if not cid.endswith(GCAL_SECONDARY):
+        print(f"[config] GOOGLE_CALENDAR_ID muss auf {GCAL_SECONDARY} enden (nie Primary)", file=sys.stderr)
+        raise SystemExit(2)
+    return cid
 
 
 def ping(url: str | None, suffix: str = "") -> None:
@@ -375,14 +443,19 @@ def ping(url: str | None, suffix: str = "") -> None:
 
 
 def cmd_run(dry: bool) -> int:
-    hb = os.environ.get("NEXUS_HEARTBEAT_URL")
+    hb = None if dry else os.environ.get("NEXUS_HEARTBEAT_URL")   # Dry-Run ist kein Lebenszeichen
+    cal_id = need_calendar_id()
     tz = ZoneInfo(os.environ.get("NEXUS_CAL_TZ", "Europe/Vienna"))
     store = Store(Path(need("NEXUS_CAL_DB")))
     try:
         src = GraphSource(graph_token_provider(need("GRAPH_CLIENT_ID"), os.environ.get("GRAPH_TENANT", "organizations"),
                                                Path(need("GRAPH_TOKEN_CACHE"))))
-        tgt = GoogleTarget(google_token_provider(Path(need("GOOGLE_TOKEN_FILE"))), need("GOOGLE_CALENDAR_ID"))
+        tgt = GoogleTarget(google_token_provider(Path(need("GOOGLE_TOKEN_FILE"))), cal_id)
         st = run_sync(src, tgt, store, tz, dt.datetime.now(dt.timezone.utc), dry)
+    except ImportError as exc:
+        print(f"[config] Paket fehlt: {exc.name} (pip install msal tzdata)", file=sys.stderr)
+        ping(hb, "/fail")
+        return 2
     except AuthError as exc:
         print(f"[auth] {exc}", file=sys.stderr)
         ping(hb, "/fail")

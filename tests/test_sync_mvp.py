@@ -86,3 +86,56 @@ def test_e2e_local_remote(tmp_path, monkeypatch):
         f.unlink()
     assert sm.run_job(env, ow, "S3", False) is False
     assert (cloud / "ow" / "a.txt").exists()
+
+
+def write_jobs(tmp: Path, monkeypatch, *jobs) -> None:
+    """Job-Datei + Pflicht-Env fuer main() anlegen."""
+    (tmp / "jobs.json").write_text(json.dumps({"jobs": list(jobs)}))
+    (tmp / "hub").mkdir()
+    for k, v in (("NEXUS_SSOT_ROOT", "hub"), ("NEXUS_WORK_DIR", "work"), ("NEXUS_SYNC_JOBS", "jobs.json")):
+        monkeypatch.setenv(k, str(tmp / v))
+
+
+def test_missing_env_is_exit_2(monkeypatch):
+    monkeypatch.delenv("NEXUS_SSOT_ROOT", raising=False)
+    with pytest.raises(SystemExit) as e:
+        sm.main(["run"])
+    assert e.value.code == 2
+
+
+def test_unknown_job_is_error(tmp_path, monkeypatch):
+    write_jobs(tmp_path, monkeypatch, {"name": "a", "mode": "sync", "local": "x", "remote": "r:x"})
+    assert sm.main(["run", "--job", "tippfehler"]) == 2
+
+
+def test_preflight_ignores_disabled_jobs(tmp_path, monkeypatch):
+    write_jobs(tmp_path, monkeypatch,
+               {"name": "a", "mode": "sync", "local": "x", "remote": "ok:x"},
+               {"name": "b", "mode": "sync", "local": "x", "remote": "fehlt:x", "enabled": False})
+    monkeypatch.setattr(sm, "preflight_path_checks", lambda env: [])
+    monkeypatch.setattr(sm.shutil, "which", lambda _: "rclone")
+    monkeypatch.setattr(sm, "run", lambda c: subprocess.CompletedProcess(c, int("fehlt:" in c), "v", ""))
+    assert sm.main(["preflight"]) == 0
+
+
+@pytest.mark.skipif(shutil.which("rclone") is None, reason="rclone fehlt")
+def test_e2e_init_dry_run_writes_nothing(tmp_path, monkeypatch):
+    conf = tmp_path / "rclone.conf"
+    conf.write_text("[tl]\ntype = local\n")
+    monkeypatch.setenv("RCLONE_CONFIG", str(conf))
+    env = mk_env(tmp_path)
+    (env.hub / "WORK").mkdir(parents=True)
+    (env.hub / "WORK" / "a.txt").write_text("hub")
+    (tmp_path / "cloud").mkdir()
+    job = sm.Job("bi", "bisync", "WORK", f"tl:{tmp_path}/cloud")
+    assert sm.cmd_init(env, [job], True) == 0
+    assert [p.name for p in (env.hub / "WORK").iterdir()] == ["a.txt"]
+    assert list((tmp_path / "cloud").iterdir()) == []
+
+
+@pytest.mark.skipif(shutil.which("rclone") is None, reason="rclone fehlt")
+def test_guard_ignores_check_file(tmp_path):
+    (tmp_path / "RCLONE_TEST").touch()
+    assert not sm.source_nonempty(mk_env(tmp_path), str(tmp_path))
+    (tmp_path / "a.txt").touch()
+    assert sm.source_nonempty(mk_env(tmp_path), str(tmp_path))

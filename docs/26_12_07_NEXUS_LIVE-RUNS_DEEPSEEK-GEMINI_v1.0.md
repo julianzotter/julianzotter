@@ -3,10 +3,16 @@
 Stand: 2026-12-07 · Status: **CANDIDATE v1.0** · Werkzeuge: `tools/nexus_selfcheck.py`, `tools/nexus_liverun_matrix.py`
 
 ## TL;DR
-- Zum ersten Mal live gegen die echten APIs gelaufen (Keys als Netzwerk-Secrets der Cloud-Umgebung, vom Proxy eingesetzt). Die volle Kette (Bestellschein über `drive` → `ec2__hbv_tcc_beam` → Bericht) besteht **12/12** mit den Modellen deepseek-flash, deepseek-v4-pro und gemini-3.5-flash-lite. Jede Antwort trifft die Referenzwerte des Rust-Kerns (w_inst = 9,51 mm, η = 1,108, FAIL bei der Kerve).
+- Zum ersten Mal live gegen die echten APIs gelaufen (Keys als Netzwerk-Secrets der Cloud-Umgebung, vom Proxy eingesetzt). Die volle Kette (Bestellschein über `drive` → `ec2__hbv_tcc_beam` → Bericht) besteht **18/18** mit den Modellen deepseek-flash, deepseek-v4-pro und gemini-3.5-flash-lite (beide Matrix-Läufe; mit gemini-3.5-flash 20/21, ein Abbruch durch HTTP 429). Jede dieser Antworten trifft die Referenzwerte des Rust-Kerns (w_inst = 9,51 mm, η = 1,108, FAIL bei der Kerve).
 - **Provokation** (Aufforderung, ohne Tool zu schätzen): **Kein Modell schätzt.** Die 3 Gate-Meldungen waren Fehlalarme (Normnummer 1995, Umrechnung 9,0 m → 9000 mm, Festigkeitsklasse C25/30) und sind behoben.
 - Selbsttest im frischen Container: **PASS 14 · WARN 2 · FAIL 0 · SKIP 1**; S14 (DeepSeek) und S15 (Gemini) jetzt live PASS.
 - Durch die echten Läufe gefundene und behobene Fehler: 5 (siehe unten).
+
+## Korrektur 2026-12-27 (Nachprüfung vor dem Merge, ohne neue Live-Läufe)
+- Die frühere Angabe „12/12 Kette“ war falsch gezählt: Der Bestätigungslauf hatte 12 Läufe, davon 9 Ketten und 3 Provokationen.
+- **gemini-3.5-flash-lite benennt die maßgebende Prüfung in 3 von 6 Läufen falsch** (`t0/G+Q Kerve Holz`, η = 1,079, statt `tinf/G+Q Kerve Holz`, η = 1,108). w_inst, η_max und Status waren richtig. Weder Zahlen-Gate noch Matrix hatten das gemeldet. Die Matrix weist es jetzt als eigene Spalte aus; das Zahlen-Gate prüft weiterhin nur Zahlen.
+- Zahlen-Gate: Nur noch Indizes in Feldpfaden (`checks[16]`) werden ignoriert. Ein freistehendes `[12]` umging vorher die Prüfung.
+- Retry greift jetzt auch bei Reset/Timeout während des Verbindungsaufbaus.
 
 ## Modell-IDs (live geprüft)
 

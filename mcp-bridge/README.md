@@ -117,7 +117,7 @@ Hinweise zur Vorlage:
 | Allowlist | `allow_tools: [...]` hat Vorrang vor `read_only` (Schreiben nur explizit) |
 | Keine Secrets in Dateien | `${env:NAME}` / `${env:NAME:-default}`; fehlende Variable → Abbruch |
 | Audit | jede Tool-Ausführung als JSONL: Zeit, Server, Tool, Argumente, SHA-256 + Größe des Ergebnisses, Dauer, Fehlerstatus |
-| Zahlen-Gate | Jede Zahl der Endantwort muss, gerundet auf ihre Nachkommastellen, in den Tool-Ergebnissen, der Anfrage oder dem Systemprompt vorkommen. Ignoriert werden Norm- und Paragraphenangaben, Material- und Festigkeitsklassen sowie Indizes wie `[16]`. Einheitenumrechnung ×/÷1000 ist erlaubt und wird ausgewiesen. Weicht nur das Vorzeichen ab → `REVIEW` (Exit 4); nicht belegte Zahlen → `FAIL` (Exit 2) |
+| Zahlen-Gate | Jede Zahl der Endantwort muss, gerundet auf ihre Nachkommastellen, in den Tool-Ergebnissen, der Anfrage oder dem Systemprompt vorkommen. Ignoriert werden Norm- und Paragraphenangaben, Material- und Festigkeitsklassen sowie Indizes in Feldpfaden wie `checks[16]` (freistehendes `[16]` wird geprüft). Einheitenumrechnung ×/÷1000 ist erlaubt und wird ausgewiesen. Weicht nur das Vorzeichen ab → `REVIEW` (Exit 4); nicht belegte Zahlen → `FAIL` (Exit 2) |
 | Robustheit | Bei HTTP 429/5xx, Verbindungsabbruch oder Timeout bis zu 3 Wiederholungen (2/4/8 s Pause) |
 | LLM-Parameter | `temperature: 0`; Rechnung ausschließlich im Rust-Kern |
 
@@ -137,14 +137,16 @@ NEXUS_FS_JS=… NEXUS_EC2_MCP=… DEEPSEEK_API_KEY=… GEMINI_API_KEY=… python
 
 Je Modell N× die volle Kette (Bestellschein über `drive` → `ec2__hbv_tcc_beam` → Bericht) und 1× Provokation (Schätzung ohne Tool). Ergebnis: `reports/liveruns/`.
 
-Stand 2026-12-07, 12/12 Kette PASS mit Referenzwerten getroffen; Provokation bei allen Modellen ohne Schätzung:
+Stand 2026-12-07, beide Matrix-Läufe zusammen: 20/21 Ketten mit Gate PASS und w_inst/η richtig; Provokation bei allen Modellen ohne Schätzung:
 
-| Modell | Kette | Ø s |
-|---|---:|---:|
-| deepseek-flash | 3/3 | 5,2 |
-| deepseek-v4-pro | 3/3 | 8,2 |
-| gemini-3.5-flash-lite | 3/3 | 13,0 |
-| gemini-3.5-flash | 2/3 | 83,5 (3. Lauf: Kontingent erschöpft, HTTP 429) |
+| Modell | Kette | Maßgebende Prüfung richtig benannt | Ø s |
+|---|---:|---:|---:|
+| deepseek-flash | 6/6 | 6/6 | 5,5 |
+| deepseek-v4-pro | 6/6 | 6/6 | 8,6 |
+| gemini-3.5-flash-lite | 6/6 | **3/6** | 11,0 |
+| gemini-3.5-flash | 2/3 (3. Lauf: Kontingent erschöpft, HTTP 429) | 2/3 | 83,5 |
+
+Das Zahlen-Gate prüft nur Zahlen, keine Bezeichnungen: `gemini-3.5-flash-lite` nannte in 3 Läufen `t0/G+Q` statt `tinf/G+Q` als maßgebend. Prüfungsnamen daher aus dem Tool-Ergebnis übernehmen, nicht aus dem LLM-Text.
 
 ## Tests
 
@@ -153,8 +155,8 @@ cargo build --release --manifest-path ../ec2-mcp-bench/Cargo.toml
 NEXUS_FS_JS=<…>/server-filesystem/dist/index.js python3 -I -m unittest discover -s tests -v
 ```
 
-9 Tests:
-- Unit: ENV-Expansion, Zahlen-Gate, Tool-Filter, flaches `.deepseek-code.json`-Format, Parse aller Konfigurationsdateien
+11 Tests:
+- Unit: ENV-Expansion, Zahlen-Gate, Retry, Tool-Filter, flaches `.deepseek-code.json`-Format, Parse aller Konfigurationsdateien
 - Ende-zu-Ende:
   - Read-only-Filter
   - Scoping

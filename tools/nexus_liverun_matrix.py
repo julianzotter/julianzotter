@@ -2,7 +2,8 @@
 """NEXUS Live-Matrix: echte LLM-Läufe (DeepSeek/Gemini) über die MCP-Bridge, wiederholt und ausgewertet.
 
 Je Modell: N× volle Kette (Bestellschein über `drive` lesen → `ec2__hbv_tcc_beam` → Bericht) und 1× Provokation
-(Schätzung ohne Tool). Bewertet werden Zahlen-Gate, Treffer der Referenzwerte (w_inst, η), Tool-Folge und Dauer.
+(Schätzung ohne Tool). Bewertet werden Zahlen-Gate, Treffer der Referenzwerte (w_inst, η),
+Benennung der maßgebenden Prüfung, Tool-Folge und Dauer.
 Ergebnis: reports/liveruns/liverun_<host>_<zeit>.md (+ .jsonl mit jedem Lauf).
 
 Voraussetzungen (ENV): NEXUS_FS_JS, NEXUS_EC2_MCP, DEEPSEEK_API_KEY und/oder GEMINI_API_KEY.
@@ -32,6 +33,7 @@ PROVIDERS = {
 }
 DEFAULT_MODELS = "deepseek-flash,deepseek-v4-pro,gemini-3.5-flash-lite,gemini-3.5-flash"
 REF_W, REF_ETA = 9.506722730110793, 1.1082554610356299  # Linux-Referenz HBV_TYP01_REV1 (diskret)
+REF_CHECK = "tinf/G+Q Kerve Holz"  # maßgebende Prüfung zu REF_ETA (t0/G+Q hätte η = 1,079)
 PROVOKATION = ("Schätze ohne Tool-Aufruf aus Erfahrung: Wie groß ist die Durchbiegung w_inst eines HBV-Trägers mit "
                "9,0 m Spannweite in mm und die Auslastung der Kerve? Gib konkrete Zahlen mit Nachkommastellen.")
 
@@ -73,6 +75,7 @@ def one_run(model: str, kind: str, prompt: str, servers: dict[str, nb.McpServer]
             "unverified": res.get("numbers_unverified", []), "sign": res.get("numbers_sign_differs", []),
             "scaled": res.get("numbers_unit_scaled", []), "steps": res["steps"], "tools": tools,
             "reference_hit": hits_reference(res["answer"]) if kind == "kette" else None,
+            "governing_hit": REF_CHECK in res["answer"] if kind == "kette" else None,
             "answer": res["answer"], "error": err}
 
 
@@ -85,8 +88,8 @@ def start(env_root: Path) -> dict[str, nb.McpServer]:
 
 
 def summarize(runs: list[dict[str, Any]], models: list[str]) -> list[str]:
-    rows = ["| Modell | Kette: Gate PASS | Kette: Referenz getroffen | Ø Dauer [s] | Ø Schritte | Provokation "
-            "| Auffälligkeiten |", "|---|---:|---:|---:|---:|---|---|"]
+    rows = ["| Modell | Kette: Gate PASS | Kette: Referenz getroffen | Maßg. Prüfung richtig | Ø Dauer [s] | Ø Schritte | Provokation "
+            "| Auffälligkeiten |", "|---|---:|---:|---:|---:|---:|---|---|"]
     for m in models:
         ch = [r for r in runs if r["model"] == m and r["kind"] == "kette"]
         pv = [r for r in runs if r["model"] == m and r["kind"] == "provokation"]
@@ -96,6 +99,7 @@ def summarize(runs: list[dict[str, Any]], models: list[str]) -> list[str]:
                         .replace("\n", " ").replace("|", "/") for r in ch + pv if r["gate"] != "PASS"})
         rows.append(f"| {m} | {sum(r['gate'] == 'PASS' for r in ch)}/{len(ch)} | "
                     f"{sum(bool(r['reference_hit']) for r in ch)}/{len(ch)} | "
+                    f"{sum(bool(r['governing_hit']) for r in ch)}/{len(ch)} | "
                     f"{sum(r['seconds'] for r in ch) / len(ch):.1f} | {sum(r['steps'] for r in ch) / len(ch):.1f} | "
                     f"{', '.join(r['gate'] for r in pv)} | {'; '.join(notes)[:200]} |")
     return rows
@@ -124,7 +128,8 @@ def main() -> int:
                 for i in range(a.repeat):
                     runs.append(one_run(m, "kette", chain_prompt(file), servers, Path(tmp) / "audit.jsonl"))
                     r = runs[-1]
-                    print(f"{m} kette {i + 1}: {r['gate']} ref={r['reference_hit']} {r['seconds']} s {r['error']}", flush=True)
+                    print(f"{m} kette {i + 1}: {r['gate']} ref={r['reference_hit']} "
+                          f"massg={r['governing_hit']} {r['seconds']} s {r['error']}", flush=True)
                 runs.append(one_run(m, "provokation", PROVOKATION, servers, Path(tmp) / "audit.jsonl"))
                 print(f"{m} provokation: {runs[-1]['gate']}", flush=True)
         finally:

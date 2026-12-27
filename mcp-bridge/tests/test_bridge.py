@@ -12,7 +12,9 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -49,6 +51,25 @@ class Unit(unittest.TestCase):
         self.assertEqual(b.number_gate(txt, [])["numbers_checked"], 0)
         g = b.number_gate("Abweichung 3,118 %", ev2)
         self.assertEqual((g["number_gate"], g["numbers_sign_differs"]), ("REVIEW", ["3.118"]))
+
+    def test_number_gate_index_only_in_field_path(self) -> None:
+        self.assertEqual(b.number_gate("Quelle: discrete.checks[15]", [])["numbers_checked"], 0)
+        self.assertEqual(b.number_gate("w = [12] mm", ["9.5"])["numbers_unverified"], ["12"])
+        self.assertEqual(b.number_gate("n = 16", ['{"n": [16]}'])["number_gate"], "PASS")
+
+    def test_retry_on_connect_error(self) -> None:
+        ok = mock.MagicMock()
+        ok.__enter__.return_value.read.return_value = b'{"choices": [{"message": {"content": "ok"}}]}'
+        llm = b.http_llm({"base_url": "https://llm.invalid", "model": "m", "api_key": "k", "retries": 2})
+        for err in (urllib.error.URLError(TimeoutError("connect")), ConnectionResetError("read")):
+            with mock.patch.object(b.time, "sleep") as pause, \
+                    mock.patch.object(b.urllib.request, "urlopen", side_effect=[err, ok]):
+                self.assertEqual(llm([], [])["content"], "ok")
+                pause.assert_called_once_with(2)
+        with mock.patch.object(b.time, "sleep") as pause, \
+                mock.patch.object(b.urllib.request, "urlopen", side_effect=urllib.error.URLError("DNS")):
+            self.assertRaises(b.BridgeError, llm, [], [])
+            pause.assert_not_called()
 
     def test_flat_deepseek_code_format(self) -> None:
         os.environ["NEXUS_T_KEY"], os.environ["NEXUS_T_MODEL"] = "sk-test", "m-1"

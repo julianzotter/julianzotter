@@ -43,7 +43,7 @@ NORM_RE = re.compile(r"(?:\b(?:EN|ENV|ÖNORM|OENORM|ONR|DIN|ISO|CEN/TS|TS|EC|Eur
                      # Material-/Festigkeitsklassen: C25/30, LC30/33, GL24h, C24, D40, B500B, S355
                      r"|\b(?:L?C\d{2,3}/\d{2,3}|GL\d{2}[hc]|[CDT]\d{2}|B\d{3}[A-C]?|S\d{3}(?:[A-Z]+\d?)?)\b)")
 UNIT_SCALES = (1e3, 1e-3)  # zulässige Einheitenumrechnung: m↔mm, kN↔N, kNm↔Nm
-INDEX_RE = re.compile(r"\[\d+\]")  # Feldpfade wie checks[16] sind Verweise, keine Messwerte
+INDEX_RE = re.compile(r"(?<=\w)\[\d+\]")  # nur Feldpfade wie checks[16]; freistehendes [16] bleibt prüfpflichtig
 RETRY_STATUS = (429, 500, 502, 503, 504)
 
 
@@ -246,7 +246,10 @@ def http_llm(llm_cfg: Json) -> LlmFn:
                     time.sleep(2 ** (attempt + 1))
                     continue
                 raise BridgeError(f"LLM HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
-            except urllib.error.URLError as e:
+            except urllib.error.URLError as e:  # Reset/Timeout beim Verbindungsaufbau steckt in e.reason
+                if isinstance(e.reason, (ConnectionError, TimeoutError)) and attempt < retries:
+                    time.sleep(2 ** (attempt + 1))
+                    continue
                 raise BridgeError(f"LLM nicht erreichbar ({url}): {e.reason}") from e
             except (ConnectionError, TimeoutError) as e:  # Reset/Timeout beim Lesen → wie 5xx wiederholen
                 if attempt < retries:

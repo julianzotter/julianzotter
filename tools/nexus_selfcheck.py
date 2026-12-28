@@ -393,20 +393,35 @@ def live_agent(ctx: Ctx, llm_cfg: dict[str, Any]) -> StepOut:
     return ("PASS" if ok else "FAIL"), f"Antwort: {res['answer'][:120]!r}; Gate {res['number_gate']}; Schritte {res['steps']}", v
 
 
+# Live bestätigt am 2026-12-07: DeepSeek /models → deepseek-flash, deepseek-v4-pro (deepseek-chat entfällt);
+# Gemini: gemini-2.5-flash für neue Nutzer gesperrt (404) → gemini-3.5-flash-lite / gemini-3.5-flash.
+DEFAULT_MODELS = {"DEEPSEEK_MODEL": "deepseek-flash", "GEMINI_MODEL": "gemini-3.5-flash-lite"}
+
+
+def model_or_default(ctx: Ctx, var: str) -> tuple[str, list[str]]:
+    if ctx.env.get(var):
+        return ctx.env[var], []
+    return DEFAULT_MODELS[var], [f"{var} nicht gesetzt → Default {DEFAULT_MODELS[var]} (Stand 2026-12-07)"]
+
+
 def s14_deepseek_live(ctx: Ctx) -> StepOut:
-    if not ctx.env.get("DEEPSEEK_API_KEY") or not ctx.env.get("DEEPSEEK_MODEL"):
-        return "SKIP", "DEEPSEEK_API_KEY / DEEPSEEK_MODEL nicht gesetzt", ["Live-Test DeepSeek offen"]
-    return live_agent(ctx, {"provider": "deepseek", "base_url": ctx.env.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
-                            "model": ctx.env["DEEPSEEK_MODEL"], "api_key": ctx.env["DEEPSEEK_API_KEY"],
-                            "temperature": 0, "max_steps": 4})
+    if not ctx.env.get("DEEPSEEK_API_KEY"):
+        return "SKIP", "DEEPSEEK_API_KEY nicht gesetzt", ["Live-Test DeepSeek offen"]
+    model, v = model_or_default(ctx, "DEEPSEEK_MODEL")
+    st, detail, v2 = live_agent(ctx, {"provider": "deepseek", "model": model, "api_key": ctx.env["DEEPSEEK_API_KEY"],
+                                      "base_url": ctx.env.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+                                      "temperature": 0, "max_steps": 4})
+    return st, f"[{model}] {detail}", v + v2
 
 
 def s15_gemini_api_live(ctx: Ctx) -> StepOut:
-    if not ctx.env.get("GEMINI_API_KEY") or not ctx.env.get("GEMINI_MODEL"):
-        return "SKIP", "GEMINI_API_KEY / GEMINI_MODEL nicht gesetzt", ["Live-Test Gemini-API (OpenAI-kompatibel) offen"]
-    return live_agent(ctx, {"provider": "gemini", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-                            "model": ctx.env["GEMINI_MODEL"], "api_key": ctx.env["GEMINI_API_KEY"],
-                            "temperature": 0, "max_steps": 4})
+    if not ctx.env.get("GEMINI_API_KEY"):
+        return "SKIP", "GEMINI_API_KEY nicht gesetzt", ["Live-Test Gemini-API (OpenAI-kompatibel) offen"]
+    model, v = model_or_default(ctx, "GEMINI_MODEL")
+    st, detail, v2 = live_agent(ctx, {"provider": "gemini", "model": model, "api_key": ctx.env["GEMINI_API_KEY"],
+                                      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+                                      "temperature": 0, "max_steps": 4})
+    return st, f"[{model}] {detail}", v + v2
 
 
 def gemini_list(ctx: Ctx, variant: str) -> dict[str, str]:

@@ -4,3 +4,11 @@ __pycache__/
 *.jsonl.tmp
 token.json
 credentials.json
+
+sync.env.ps1
+rclone.conf
+graph_token_cache.json
+google_token.json
+client.json
+client_secret*.json
+cal_mirror.db

@@ -25,6 +25,13 @@ raw_import_*.json
 *_knowledge_graph_*.json
 *_cluster_db_*.json
 
+# Generated data — rebuild with ingest_pipeline.py
+nexus-workbench/data/engrams.jsonl
+nexus-workbench/data/nexus_fts5.db
+
+# Secret scanner output
+secret_findings.csv
+
 # OS
 .DS_Store
 Thumbs.db
